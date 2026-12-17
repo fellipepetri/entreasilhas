@@ -11,6 +11,14 @@ import {
 } from "@/lib/tide-engine";
 import { PlanTourWeather } from "./plan-tour-weather";
 import { TideWarningDialog } from "./tide-warning-dialog";
+import {
+  ArrowUpRightIcon,
+  CalendarIcon,
+  ClockIcon,
+  CloseIcon,
+  CompassIcon,
+  UsersIcon
+} from "@/components/ui/icons";
 
 export interface PlanTourModalProps {
   isOpen: boolean;
@@ -363,20 +371,19 @@ export function PlanTourModal({
           onClick={(e) => e.stopPropagation()}
           className="relative w-full max-w-6xl xl:max-w-7xl max-h-[94vh] flex flex-col overflow-hidden rounded-[2rem] bg-white text-slate-900 shadow-2xl border border-slate-100"
         >
-          {/* Topo do Modal com Gradiente */}
-          <div className="shrink-0 relative bg-gradient-to-r from-brand-deep via-[#0d3460] to-slate-900 px-5 py-4 sm:px-8 sm:py-5 text-white flex items-center justify-between border-b border-white/10">
+          {/* Topo do Modal */}
+          <div className="shrink-0 relative bg-brand-deep px-5 py-4 sm:px-8 sm:py-5 text-white flex items-center justify-between border-b border-white/10">
             <div className="pr-12">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-400/20 border border-cyan-400/40 text-cyan-300 text-xs font-bold uppercase tracking-wider mb-1.5">
-                <span>🚤</span>
-                <span>Planejamento Rápido</span>
-              </div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-cyan-300 mb-1">
+                Planejamento Rápido
+              </p>
               <h2
                 id="plan-tour-title"
                 className="text-lg sm:text-2xl md:text-3xl font-extrabold tracking-tight text-white leading-tight"
               >
                 Planeje seu Passeio de Lancha
               </h2>
-              <p className="mt-0.5 text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed hidden sm:block">
+              <p className="mt-0.5 text-xs sm:text-sm text-slate-200 max-w-2xl leading-relaxed hidden sm:block">
                 Roteiros e calendário sincronizados com a tábua de marés local de Madre de Deus.
               </p>
             </div>
@@ -387,7 +394,7 @@ export function PlanTourModal({
               className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition border border-white/15 focus:outline-none cursor-pointer shrink-0"
               aria-label="Fechar modal de agendamento"
             >
-              ✕
+              <CloseIcon className="w-4 h-4" />
             </button>
           </div>
 
@@ -397,119 +404,108 @@ export function PlanTourModal({
             className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:p-7 space-y-6"
           >
             <div className="grid gap-6 lg:gap-8 lg:grid-cols-[410px_1fr] xl:grid-cols-[440px_1fr]">
-              {/* Lado Esquerdo: Calendário & Controles */}
+              {/* Lado Esquerdo: Painel Unificado de Data, Horário & Passageiros */}
               <div className="space-y-5">
-                {/* 1. Calendário de Seleção */}
-                <div className="rounded-2xl border border-slate-200/90 bg-slate-50/70 p-4 sm:p-5 shadow-xs">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3.5 pb-3 border-b border-slate-200/80">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xl">📅</span>
-                      <div>
-                        <h3 className="font-bold text-sm sm:text-base text-brand-deep">
-                          Data do Passeio
-                        </h3>
-                        <p className="text-xs text-slate-500 capitalize">
-                          {formattedDateDisplay}
-                        </p>
+                <div className="rounded-2xl border border-slate-200 bg-white divide-y divide-slate-200">
+                  {/* 1. Calendário de Seleção */}
+                  <div className="p-4 sm:p-5">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3.5 pb-3 border-b border-slate-100">
+                      <div className="flex items-center gap-2.5">
+                        <CalendarIcon className="w-4 h-4 text-brand-sea shrink-0" />
+                        <div>
+                          <h3 className="font-bold text-sm sm:text-base text-brand-deep">
+                            Data do Passeio
+                          </h3>
+                          <p className="text-xs text-slate-500 capitalize">
+                            {formattedDateDisplay}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1 bg-slate-50 p-1 rounded-xl border border-slate-200 self-start sm:self-auto">
+                        <button
+                          type="button"
+                          onClick={handlePrevMonth}
+                          className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-700 hover:bg-white transition cursor-pointer font-bold disabled:opacity-30 disabled:cursor-not-allowed"
+                          aria-label="Mês anterior"
+                        >
+                          ‹
+                        </button>
+                        <span className="text-xs font-bold text-slate-800 px-2 min-w-[95px] text-center">
+                          {MONTH_NAMES[calendarMonth]} {calendarYear}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleNextMonth}
+                          className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-700 hover:bg-white transition cursor-pointer font-bold"
+                          aria-label="Próximo mês"
+                        >
+                          ›
+                        </button>
                       </div>
                     </div>
 
-                    {/* Controles de Navegação de Mês */}
-                    <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200 shadow-2xs self-start sm:self-auto">
-                      <button
-                        type="button"
-                        onClick={handlePrevMonth}
-                        className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-700 hover:bg-slate-100 transition cursor-pointer font-bold disabled:opacity-30 disabled:cursor-not-allowed"
-                        aria-label="Mês anterior"
-                      >
-                        ‹
-                      </button>
-                      <span className="text-xs font-bold text-slate-800 px-2 min-w-[95px] text-center">
-                        {MONTH_NAMES[calendarMonth]} {calendarYear}
+                    <div className="grid grid-cols-7 gap-1 text-center mb-1">
+                      {WEEKDAY_NAMES.map((w) => (
+                        <span
+                          key={w}
+                          className="text-[11px] font-bold text-slate-400 py-1 uppercase tracking-wider"
+                        >
+                          {w}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
+                      {Array.from({ length: firstDayIndex }).map((_, i) => (
+                        <div key={`empty-${i}`} className="h-8 sm:h-9" />
+                      ))}
+
+                      {Array.from({ length: daysInMonth }).map((_, i) => {
+                        const day = i + 1;
+                        const isSelected = isDateSelected(day);
+                        const isPast = isPastDate(day);
+
+                        return (
+                          <button
+                            key={day}
+                            type="button"
+                            disabled={isPast}
+                            onClick={() => handleSelectDay(day)}
+                            className={[
+                              "h-8 sm:h-9 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center relative cursor-pointer",
+                              isSelected
+                                ? "bg-brand-sea text-white font-bold"
+                                : isPast
+                                ? "text-slate-300 opacity-40 cursor-not-allowed"
+                                : "text-slate-700 hover:bg-cyan-50 hover:text-brand-deep hover:font-bold"
+                            ].join(" ")}
+                          >
+                            {day}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="mt-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+                      <span className="font-medium">
+                        Maré ao meio-dia:{" "}
+                        <strong className="text-brand-deep font-bold">{dayTideEval.middayPhase.name}</strong>
                       </span>
-                      <button
-                        type="button"
-                        onClick={handleNextMonth}
-                        className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-700 hover:bg-slate-100 transition cursor-pointer font-bold"
-                        aria-label="Próximo mês"
-                      >
-                        ›
-                      </button>
+                      <span className="text-[11px] text-slate-500">Madre de Deus</span>
                     </div>
                   </div>
 
-                  {/* Grade dos Dias da Semana */}
-                  <div className="grid grid-cols-7 gap-1 text-center mb-1">
-                    {WEEKDAY_NAMES.map((w) => (
-                      <span
-                        key={w}
-                        className="text-[11px] font-bold text-slate-400 py-1 uppercase tracking-wider"
-                      >
-                        {w}
-                      </span>
-                    ))}
-                  </div>
-
-                  {/* Grade dos Dias do Mês */}
-                  <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
-                    {Array.from({ length: firstDayIndex }).map((_, i) => (
-                      <div key={`empty-${i}`} className="h-8 sm:h-9" />
-                    ))}
-
-                    {Array.from({ length: daysInMonth }).map((_, i) => {
-                      const day = i + 1;
-                      const isSelected = isDateSelected(day);
-                      const isPast = isPastDate(day);
-
-                      return (
-                        <button
-                          key={day}
-                          type="button"
-                          disabled={isPast}
-                          onClick={() => handleSelectDay(day)}
-                          className={[
-                            "h-8 sm:h-9 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center relative cursor-pointer",
-                            isSelected
-                              ? "bg-gradient-to-r from-cyan-500 to-sky-600 text-white font-bold shadow-md scale-105"
-                              : isPast
-                              ? "text-slate-300 opacity-40 cursor-not-allowed"
-                              : "text-slate-700 hover:bg-cyan-50 hover:text-cyan-700 hover:font-bold"
-                          ].join(" ")}
-                        >
-                          {day}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Indicador de sincronização com a tábua de maré */}
-                  <div className="mt-3.5 pt-2.5 border-t border-slate-200/80 flex items-center justify-between text-xs text-slate-600">
-                    <span className="flex items-center gap-1.5 font-medium">
-                      <span>🌊</span>
-                      <span>Maré ao meio-dia:</span>
-                      <strong className="text-brand-deep font-bold">{dayTideEval.middayPhase.name}</strong>
-                    </span>
-                    <span className="text-[10px] text-slate-400 font-semibold">Madre de Deus</span>
-                  </div>
-                </div>
-
-                {/* 2. Duração e Opção do Pôr do Sol */}
-                <div className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 space-y-3 shadow-xs">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xl">⏱️</span>
-                    <div>
+                  {/* 2. Duração e Opção do Pôr do Sol */}
+                  <div className="p-4 sm:p-5 space-y-3">
+                    <div className="flex items-center gap-2">
+                      <ClockIcon className="w-4 h-4 text-brand-sea shrink-0" />
                       <h3 className="font-bold text-sm text-brand-deep">
                         Horário e Duração
                       </h3>
-                      <p className="text-xs text-slate-500">
-                        Passeio exclusivo de dia completo.
-                      </p>
                     </div>
-                  </div>
 
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                    <div className="flex items-center gap-2.5">
-                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
                         <p className="font-bold text-xs sm:text-sm text-slate-900 leading-snug">
                           {includeSunset
@@ -522,166 +518,149 @@ export function PlanTourModal({
                             : "7 horas completas a bordo"}
                         </p>
                       </div>
-                    </div>
 
-                    <label className="flex items-center gap-2 cursor-pointer bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-300/80 px-3 py-2 rounded-xl hover:border-amber-400 transition select-none shrink-0">
-                      <input
-                        type="checkbox"
-                        checked={includeSunset}
-                        onChange={(e) => {
-                          const next = e.target.checked;
-                          setIncludeSunset(next);
-                          emitSync({ includeSunset: next });
-                        }}
-                        className="w-4 h-4 rounded text-amber-500 focus:ring-amber-400 cursor-pointer"
-                      />
-                      <span className="text-sm">🌅</span>
-                      <span className="text-xs font-bold text-amber-900">
-                        Incluir Pôr do Sol
+                      <label className="flex items-center gap-2 cursor-pointer bg-amber-50 border border-amber-300 px-3 py-2 rounded-xl hover:border-amber-400 transition select-none shrink-0">
+                        <input
+                          type="checkbox"
+                          checked={includeSunset}
+                          onChange={(e) => {
+                            const next = e.target.checked;
+                            setIncludeSunset(next);
+                            emitSync({ includeSunset: next });
+                          }}
+                          className="w-4 h-4 rounded text-amber-500 focus:ring-amber-400 cursor-pointer"
+                        />
+                        <span className="text-xs font-bold text-amber-900">
+                          Incluir Pôr do Sol
+                        </span>
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* 3. Contadores de Passageiros */}
+                  <div className="p-4 sm:p-5 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <UsersIcon className="w-4 h-4 text-brand-sea shrink-0" />
+                        <h3 className="font-bold text-sm text-brand-deep">
+                          Passageiros
+                        </h3>
+                      </div>
+                      <span className="text-xs font-semibold text-slate-600">
+                        Total: <strong className="text-brand-deep">{adults + children}</strong>
                       </span>
-                    </label>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="flex items-center justify-between py-1.5">
+                        <div className="min-w-0 pr-2">
+                          <p className="text-xs sm:text-sm font-bold text-slate-900">Adultos</p>
+                          <p className="text-[11px] text-slate-500">A partir de 12 anos</p>
+                        </div>
+
+                        <div className="inline-flex items-center bg-slate-50 border border-slate-200 rounded-xl p-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = Math.max(1, adults - 1);
+                              setAdults(next);
+                              emitSync({ adults: next });
+                            }}
+                            disabled={adults <= 1}
+                            className="w-8 h-8 rounded-lg bg-white hover:bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-base transition disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                            aria-label="Diminuir adultos"
+                          >
+                            −
+                          </button>
+                          <span className="w-8 text-center font-extrabold text-sm text-slate-900 select-none">
+                            {adults}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = Math.min(16, adults + 1);
+                              setAdults(next);
+                              emitSync({ adults: next });
+                            }}
+                            className="w-8 h-8 rounded-lg bg-brand-sea hover:bg-brand-tide text-white flex items-center justify-center font-bold text-base transition cursor-pointer"
+                            aria-label="Aumentar adultos"
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between py-1.5">
+                        <div className="min-w-0 pr-2">
+                          <p className="text-xs sm:text-sm font-bold text-slate-900">Crianças</p>
+                          <p className="text-[11px] text-slate-500">Até 11 anos</p>
+                        </div>
+
+                        <div className="inline-flex items-center bg-slate-50 border border-slate-200 rounded-xl p-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = Math.max(0, children - 1);
+                              setChildren(next);
+                              emitSync({ children: next });
+                            }}
+                            disabled={children <= 0}
+                            className="w-8 h-8 rounded-lg bg-white hover:bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-base transition disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                            aria-label="Diminuir crianças"
+                          >
+                            −
+                          </button>
+                          <span className="w-8 text-center font-extrabold text-sm text-slate-900 select-none">
+                            {children}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = Math.min(10, children + 1);
+                              setChildren(next);
+                              emitSync({ children: next });
+                            }}
+                            className="w-8 h-8 rounded-lg bg-brand-sea hover:bg-brand-tide text-white flex items-center justify-center font-bold text-base transition cursor-pointer"
+                            aria-label="Aumentar crianças"
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                {/* 3. Contadores de Passageiros (Sem vazamento de botões) */}
-                <div className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-xs space-y-3">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xl">👥</span>
-                    <div>
-                      <h3 className="font-bold text-sm text-brand-deep">
-                        Quantidade de Passageiros
-                      </h3>
-                      <p className="text-xs text-slate-500">
-                        Capacidade segura e confortável para seu grupo.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {/* Adultos */}
-                    <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 shadow-2xs">
-                      <div className="min-w-0 pr-2">
-                        <p className="text-xs sm:text-sm font-bold text-slate-900">Adultos</p>
-                        <p className="text-[11px] text-slate-500">A partir de 12 anos</p>
-                      </div>
-
-                      <div className="inline-flex items-center bg-white border border-slate-200/90 rounded-xl p-1 shadow-2xs shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const next = Math.max(1, adults - 1);
-                            setAdults(next);
-                            emitSync({ adults: next });
-                          }}
-                          disabled={adults <= 1}
-                          className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-base transition disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer active:scale-95"
-                          aria-label="Diminuir adultos"
-                        >
-                          −
-                        </button>
-                        <span className="w-8 text-center font-extrabold text-sm text-slate-900 select-none">
-                          {adults}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const next = Math.min(16, adults + 1);
-                            setAdults(next);
-                            emitSync({ adults: next });
-                          }}
-                          className="w-8 h-8 rounded-lg bg-cyan-500 hover:bg-cyan-600 text-white flex items-center justify-center font-bold text-base transition cursor-pointer active:scale-95 shadow-2xs"
-                          aria-label="Aumentar adultos"
-                        >
-                          +
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Crianças */}
-                    <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 shadow-2xs">
-                      <div className="min-w-0 pr-2">
-                        <p className="text-xs sm:text-sm font-bold text-slate-900">Crianças</p>
-                        <p className="text-[11px] text-slate-500">Até 11 anos</p>
-                      </div>
-
-                      <div className="inline-flex items-center bg-white border border-slate-200/90 rounded-xl p-1 shadow-2xs shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const next = Math.max(0, children - 1);
-                            setChildren(next);
-                            emitSync({ children: next });
-                          }}
-                          disabled={children <= 0}
-                          className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-base transition disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer active:scale-95"
-                          aria-label="Diminuir crianças"
-                        >
-                          −
-                        </button>
-                        <span className="w-8 text-center font-extrabold text-sm text-slate-900 select-none">
-                          {children}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const next = Math.min(10, children + 1);
-                            setChildren(next);
-                            emitSync({ children: next });
-                          }}
-                          className="w-8 h-8 rounded-lg bg-cyan-500 hover:bg-cyan-600 text-white flex items-center justify-center font-bold text-base transition cursor-pointer active:scale-95 shadow-2xs"
-                          aria-label="Aumentar crianças"
-                        >
-                          +
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <p className="text-xs text-slate-500">
-                    Total: <strong className="text-slate-900">{adults + children} passageiros</strong> a bordo.
-                  </p>
-                </div>
-
-                {/* 4. Seção Weather (meteorologia + vento + tábua de marés da BTS) - Posicionada embaixo de Passageiros */}
+                {/* 4. Seção Weather */}
                 <PlanTourWeather
                   selectedDate={selectedDate}
                   includeSunset={includeSunset}
                 />
               </div>
 
-              {/* Lado Direito: Seleção do Roteiro (Arejado e Sem Amontoados) */}
-              <div className="space-y-5">
+              {/* Lado Direito: Seleção do Roteiro */}
+              <div className="space-y-4">
                 <div className="space-y-3.5">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200">
                     <div className="flex items-center gap-2">
-                      <span className="text-xl">🗺️</span>
+                      <CompassIcon className="w-4 h-4 text-brand-sea shrink-0" />
                       <div>
                         <h3 className="font-bold text-base sm:text-lg text-brand-deep">
                           Roteiros Disponíveis
                         </h3>
                         <p className="text-xs text-slate-500">
-                          Selecione o roteiro desejado para navegar pelas ilhas.
+                          Maré prevista na data: <strong className="text-brand-deep">{dayTideEval.middayPhase.name}</strong>
                         </p>
                       </div>
                     </div>
 
-                    {/* Badge da Maré Geral da Data */}
-                    <span className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-cyan-100/90 text-cyan-900 border border-cyan-300">
-                      <span>🌊</span>
-                      <span>Maré ao Meio-dia: {dayTideEval.middayPhase.shortLabel}</span>
+                    <span className="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-brand-deep border border-slate-200">
+                      Maré ao meio-dia: {dayTideEval.middayPhase.shortLabel}
                     </span>
                   </div>
 
-                  {/* Banner Explicativo sobre a Maré Local (Discreto e Informativo) */}
-                  <div className="p-3 rounded-2xl bg-cyan-50/80 border border-cyan-200/70 text-xs text-slate-700 flex items-center gap-2.5 shadow-2xs">
-                    <span className="text-lg shrink-0">🧭</span>
-                    <p className="leading-relaxed">
-                      Maré prevista no dia: <strong className="text-brand-deep">{dayTideEval.middayPhase.name}</strong>. Roteiros ideais para esta data estão com o selo <strong className="text-emerald-700">Recomendado</strong>.
-                    </p>
-                  </div>
-
-                  {/* Lista dos Roteiros Disponíveis (Design Amplo e Limpo) */}
-                  <div className="space-y-3.5">
+                  {/* Lista dos Roteiros Disponíveis */}
+                  <div className="space-y-3">
                     {routesList.map((route) => {
                       const isSelected = route.id === selectedRouteId;
                       const tideStatus = evaluateRouteTideCompatibility(
@@ -697,57 +676,45 @@ export function PlanTourModal({
                           key={route.id}
                           onClick={() => handleRouteClick(route)}
                           className={[
-                            "group relative rounded-2xl p-4 sm:p-5 border transition-all cursor-pointer overflow-hidden",
+                            "group relative rounded-2xl p-4 sm:p-5 border transition-all cursor-pointer",
                             isSelected
-                              ? "bg-cyan-50/80 border-cyan-500 shadow-md ring-2 ring-cyan-400/30"
-                              : "bg-white border-slate-200/90 hover:border-cyan-300 hover:bg-slate-50/70 shadow-xs"
+                              ? "bg-cyan-50/70 border-brand-sea ring-1 ring-brand-sea"
+                              : "bg-white border-slate-200 hover:border-slate-300"
                           ].join(" ")}
                         >
-                          <div className="relative z-10 space-y-3.5 w-full">
-                            {/* 1. Barra Superior do Card: Badge do Roteiro à Esquerda + Status da Maré à Direita */}
-                            <div className="flex items-center justify-between gap-2 border-b border-slate-200/60 pb-2.5">
-                              <div className="flex items-center gap-2">
-                                {route.badge ? (
-                                  <span className="px-2.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-cyan-100 text-cyan-800 border border-cyan-200">
-                                    {route.badge}
-                                  </span>
-                                ) : (
-                                  <span className="px-2.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200">
-                                    Roteiro Exclusivo
-                                  </span>
-                                )}
-                                <span className="text-[11px] text-slate-400 font-medium hidden sm:inline">⏱️ 7h de passeio</span>
-                              </div>
+                          <div className="space-y-3 w-full">
+                            {/* Cabeçalho limpo do roteiro: metadados à esquerda + indicador único de maré à direita */}
+                            <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                              <span className="text-[11px] font-semibold text-slate-500">
+                                {route.badge || "Roteiro Exclusivo"} • 7h de passeio
+                              </span>
 
-                              {/* Badge de Maré */}
                               {isFavorable ? (
                                 <span
-                                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-2xs shrink-0"
+                                  className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300 shrink-0"
                                   title={`Maré favorável: ${route.bestTidesLabel}`}
                                 >
-                                  <span>✨</span>
-                                  <span>Recomendado</span>
+                                  Recomendado na data
                                 </span>
                               ) : (
                                 <span
-                                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200 shadow-2xs shrink-0"
+                                  className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 shrink-0"
                                   title={`Melhor com: ${route.bestTidesLabel}`}
                                 >
-                                  <span>🌊</span>
-                                  <span>{route.bestTidesLabel ? `Melhor com ${route.bestTidesLabel}` : "Opção Alternativa"}</span>
+                                  {route.bestTidesLabel ? `Melhor: ${route.bestTidesLabel.split("•")[0].trim()}` : "Alternativa"}
                                 </span>
                               )}
                             </div>
 
-                            {/* 2. Linha Principal: Miniatura + Título e Descrição com 100% da largura horizontal disponível */}
+                            {/* Linha Principal */}
                             <div className="flex items-start gap-3.5 sm:gap-4">
-                              <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shrink-0 bg-slate-100 border border-slate-200 shadow-2xs mt-0.5">
+                              <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 bg-slate-100 border border-slate-200 mt-0.5">
                                 <Image
                                   src={route.image}
                                   alt={route.name}
                                   fill
                                   sizes="80px"
-                                  className="object-cover transition duration-300 group-hover:scale-105"
+                                  className="object-cover"
                                 />
                               </div>
 
@@ -756,47 +723,43 @@ export function PlanTourModal({
                                   className={[
                                     "font-extrabold text-base sm:text-lg leading-tight tracking-tight",
                                     isSelected
-                                      ? "text-brand-deep font-black"
-                                      : "text-slate-900 group-hover:text-cyan-700"
+                                      ? "text-brand-deep"
+                                      : "text-slate-900 group-hover:text-brand-sea"
                                   ].join(" ")}
                                 >
                                   {route.name}
                                 </h4>
-                                <p className="text-xs sm:text-sm text-slate-500 leading-relaxed mt-1">
+                                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mt-1">
                                   {route.shortDescription}
                                 </p>
                               </div>
                             </div>
 
-                            {/* Aviso específico de maré ou parada para o roteiro */}
                             {tideStatus.specificNotice && (
-                              <div className="p-2.5 rounded-xl bg-cyan-50/70 border border-cyan-200/60 text-[11px] text-cyan-950 font-medium leading-relaxed">
-                                💡 {tideStatus.specificNotice}
-                              </div>
+                              <p className="text-[11px] text-brand-deep font-medium leading-relaxed border-l-2 border-brand-sea pl-2.5">
+                                {tideStatus.specificNotice}
+                              </p>
                             )}
 
-                            {/* 3. Paradas Principais em lista legível sem amontoados */}
+                            {/* Paradas em lista limpa */}
                             {route.stops && route.stops.length > 0 && (
-                              <div className="pt-2 border-t border-slate-200/70">
-                                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block mb-1.5">
+                              <div className="pt-2 border-t border-slate-100">
+                                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block mb-1">
                                   Paradas Programadas:
                                 </span>
-                                <div className="space-y-1.5">
+                                <ul className="space-y-1 text-xs text-slate-700">
                                   {route.stops.map((stop, sIdx) => (
-                                    <div
-                                      key={sIdx}
-                                      className="flex items-start gap-2 text-xs text-slate-700 bg-slate-50/90 px-2.5 py-1.5 rounded-lg border border-slate-200/60 leading-snug"
-                                    >
-                                      <span className="text-cyan-600 font-bold shrink-0 mt-0.5">•</span>
+                                    <li key={sIdx} className="flex items-start gap-2 leading-snug">
+                                      <span className="text-brand-sea font-bold shrink-0">•</span>
                                       <span>{stop}</span>
-                                    </div>
+                                    </li>
                                   ))}
-                                </div>
+                                </ul>
                               </div>
                             )}
 
-                            {/* 4. Rodapé do Card: Duração, Maré e Estado de Seleção */}
-                            <div className="pt-2.5 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+                            {/* Rodapé */}
+                            <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
                               <span className="text-slate-500 text-[11px]">
                                 Melhor maré: <strong className="text-slate-700">{route.bestTidesLabel}</strong>
                               </span>
@@ -804,7 +767,7 @@ export function PlanTourModal({
                               <span
                                 className={[
                                   "font-bold text-xs transition",
-                                  isSelected ? "text-cyan-600" : "text-slate-400"
+                                  isSelected ? "text-brand-sea" : "text-slate-400"
                                 ].join(" ")}
                               >
                                 {isSelected ? "● Selecionado" : "○ Escolher"}
@@ -816,21 +779,21 @@ export function PlanTourModal({
                     })}
                   </div>
 
-                  {/* Card Resumo do Roteiro Ativo */}
-                  <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-brand-deep to-slate-900 text-white space-y-3 shadow-md">
+                  {/* Resumo do Roteiro Ativo */}
+                  <div className="p-4 sm:p-5 rounded-2xl bg-brand-deep text-white space-y-2.5">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-semibold">
-                      <span className="text-cyan-300">Roteiro Ativo:</span>
+                      <span className="text-cyan-300">Roteiro Selecionado</span>
                       <span
                         className={[
-                          "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider self-start sm:self-auto",
+                          "px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider self-start sm:self-auto",
                           activeRouteTideStatus.isFavorable
-                            ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
-                            : "bg-amber-500/20 text-amber-300 border border-amber-400/40"
+                            ? "bg-emerald-500/20 text-emerald-200 border border-emerald-400/40"
+                            : "bg-amber-500/20 text-amber-200 border border-amber-400/40"
                         ].join(" ")}
                       >
                         {activeRouteTideStatus.isFavorable
-                          ? "✓ Maré Favorável na Data"
-                          : "⚠️ Maré Desfavorável na Data"}
+                          ? "Maré favorável na data"
+                          : "Maré desfavorável na data"}
                       </span>
                     </div>
 
@@ -838,18 +801,18 @@ export function PlanTourModal({
                       <h4 className="font-extrabold text-base sm:text-lg text-white leading-tight">
                         {selectedRoute.name}
                       </h4>
-                      <p className="text-xs text-slate-300 leading-relaxed mt-1">
+                      <p className="text-xs text-slate-200 leading-relaxed mt-1">
                         {selectedRoute.tagline}
                       </p>
                     </div>
 
                     {activeRouteTideStatus.specificNotice && (
-                      <div className="p-2.5 rounded-xl bg-white/10 border border-white/15 text-xs text-cyan-200 leading-relaxed">
+                      <p className="text-xs text-cyan-200 leading-relaxed border-l-2 border-cyan-400 pl-2.5">
                         {activeRouteTideStatus.specificNotice}
-                      </div>
+                      </p>
                     )}
 
-                    <div className="pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+                    <div className="pt-2 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200">
                       <span>
                         Condição ideal: <strong>{selectedRoute.bestTidesLabel}</strong>
                       </span>
@@ -864,12 +827,12 @@ export function PlanTourModal({
           {/* Rodapé Fixo com Botão de Avanço */}
           <div className="shrink-0 p-4 sm:p-5 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <div className="text-center sm:text-left">
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-600">
                 Resumo: <strong className="text-slate-900">{selectedRoute.name}</strong> • {formattedDateDisplay}
               </p>
-              <p className="text-[11px] text-slate-400 mt-0.5">
+              <p className="text-[11px] text-slate-500 mt-0.5">
                 {adults + children} passageiros • {includeSunset ? "Com Pôr do Sol" : "Horário padrão"} • Maré:{" "}
-                <span className={activeRouteTideStatus.isFavorable ? "text-emerald-600 font-semibold" : "text-amber-600 font-semibold"}>
+                <span className={activeRouteTideStatus.isFavorable ? "text-emerald-700 font-semibold" : "text-amber-700 font-semibold"}>
                   {activeRouteTideStatus.statusLabel}
                 </span>
               </p>
@@ -886,10 +849,10 @@ export function PlanTourModal({
               <button
                 type="button"
                 onClick={handleProceedToBooking}
-                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-gradient-to-r from-cyan-500 via-teal-500 to-sky-600 hover:from-cyan-400 hover:to-sky-500 text-white font-bold text-sm transition-all duration-200 ease-out shadow-lg hover:scale-105 active:scale-95 will-change-transform [transform:translateZ(0)] cursor-pointer"
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[linear-gradient(135deg,#16c2c0,#1498d5)] hover:brightness-105 text-white font-bold text-sm transition shadow-md cursor-pointer"
               >
                 <span>Avançar para Detalhes e Reserva</span>
-                <span>↗</span>
+                <ArrowUpRightIcon className="w-4 h-4 shrink-0" />
               </button>
             </div>
           </div>

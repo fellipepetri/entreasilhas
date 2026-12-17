@@ -3,6 +3,16 @@
 import { useRef, useState } from "react";
 import type { GeneralSettings, MaintenanceSettings, SiteContent, SiteFeatures } from "@/lib/content-types";
 import { defaultSiteFeatures } from "@/data/default-content";
+import {
+  AlertTriangleIcon,
+  AnchorIcon,
+  CalendarIcon,
+  CameraIcon,
+  CheckIcon,
+  CompassIcon,
+  DownloadIcon,
+  InstagramIcon
+} from "@/components/ui/icons";
 import { MediaManager } from "./media-manager";
 import { SecuritySettings } from "./security-settings";
 
@@ -157,17 +167,14 @@ export function TabSettings({
       {/* CARD: MÓDULOS E FUNCIONALIDADES DO SITE */}
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm space-y-6">
         <div className="border-b border-slate-100 pb-4">
-          <div className="flex items-center gap-2.5">
-            <span className="text-2xl">🎛️</span>
-            <div>
-              <h3 className="text-lg font-bold text-slate-900">
-                Módulos e Funcionalidades do Site
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Ative ou desative seções na página inicial e seus respectivos links de navegação no menu.
-                As opções principais como <em>Início</em> e <em>Contato</em> permanecem sempre ativas.
-              </p>
-            </div>
+          <div>
+            <h3 className="text-lg font-bold text-slate-900">
+              Módulos e Funcionalidades do Site
+            </h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Ative ou desative seções na página inicial e seus respectivos links de navegação no menu.
+              As opções principais como <em>Início</em> e <em>Contato</em> permanecem sempre ativas.
+            </p>
           </div>
         </div>
 
@@ -177,16 +184,16 @@ export function TabSettings({
             features.experience360 ? "border-slate-200 bg-slate-50/50" : "border-slate-200/60 bg-slate-100/50 opacity-80"
           }`}>
             <div className="flex items-start gap-3.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-100 text-brand-sea font-bold text-lg">
-                🌐
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-100 text-brand-sea">
+                <CompassIcon className="h-5 w-5" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
                   <h4 className="text-sm font-bold text-slate-900">Experiência 360° Interativa</h4>
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                    features.experience360 ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"
+                  <span className={`text-[11px] font-semibold ${
+                    features.experience360 ? "text-emerald-700" : "text-slate-500"
                   }`}>
-                    {features.experience360 ? "Ativo no Site" : "Desativado (Oculto)"}
+                    {features.experience360 ? "• Ativo no Site" : "• Oculto"}
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -217,16 +224,16 @@ export function TabSettings({
             features.routes ? "border-slate-200 bg-slate-50/50" : "border-slate-200/60 bg-slate-100/50 opacity-80"
           }`}>
             <div className="flex items-start gap-3.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700 font-bold text-lg">
-                ⛵
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
+                <AnchorIcon className="h-5 w-5" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
                   <h4 className="text-sm font-bold text-slate-900">Roteiros & Passeios</h4>
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                    features.routes ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"
+                  <span className={`text-[11px] font-semibold ${
+                    features.routes ? "text-emerald-700" : "text-slate-500"
                   }`}>
-                    {features.routes ? "Ativo no Site" : "Desativado (Oculto)"}
+                    {features.routes ? "• Ativo no Site" : "• Oculto"}
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -257,16 +264,16 @@ export function TabSettings({
             features.gallery ? "border-slate-200 bg-slate-50/50" : "border-slate-200/60 bg-slate-100/50 opacity-80"
           }`}>
             <div className="flex items-start gap-3.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-100 text-purple-700 font-bold text-lg">
-                🖼️
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-200 text-slate-700">
+                <CameraIcon className="h-5 w-5" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
                   <h4 className="text-sm font-bold text-slate-900">Galeria de Fotos</h4>
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                    features.gallery ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"
+                  <span className={`text-[11px] font-semibold ${
+                    features.gallery ? "text-emerald-700" : "text-slate-500"
                   }`}>
-                    {features.gallery ? "Ativo no Site" : "Desativado (Oculto)"}
+                    {features.gallery ? "• Ativo no Site" : "• Oculto"}
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -297,16 +304,16 @@ export function TabSettings({
             features.testimonials ? "border-slate-200 bg-slate-50/50" : "border-slate-200/60 bg-slate-100/50 opacity-80"
           }`}>
             <div className="flex items-start gap-3.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 font-bold text-lg">
-                ⭐
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+                <CheckIcon className="h-5 w-5" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
                   <h4 className="text-sm font-bold text-slate-900">Avaliações dos Clientes</h4>
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                    features.testimonials ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"
+                  <span className={`text-[11px] font-semibold ${
+                    features.testimonials ? "text-emerald-700" : "text-slate-500"
                   }`}>
-                    {features.testimonials ? "Ativo no Site" : "Desativado (Oculto)"}
+                    {features.testimonials ? "• Ativo no Site" : "• Oculto"}
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -337,16 +344,16 @@ export function TabSettings({
             features.instagram ? "border-slate-200 bg-slate-50/50" : "border-slate-200/60 bg-slate-100/50 opacity-80"
           }`}>
             <div className="flex items-start gap-3.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-pink-100 text-pink-700 font-bold text-lg">
-                📸
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-200 text-slate-700">
+                <InstagramIcon className="h-5 w-5" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
                   <h4 className="text-sm font-bold text-slate-900">Feed do Instagram</h4>
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                    features.instagram ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"
+                  <span className={`text-[11px] font-semibold ${
+                    features.instagram ? "text-emerald-700" : "text-slate-500"
                   }`}>
-                    {features.instagram ? "Ativo no Site" : "Desativado (Oculto)"}
+                    {features.instagram ? "• Ativo no Site" : "• Oculto"}
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -377,16 +384,16 @@ export function TabSettings({
             features.about ? "border-slate-200 bg-slate-50/50" : "border-slate-200/60 bg-slate-100/50 opacity-80"
           }`}>
             <div className="flex items-start gap-3.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-100 text-teal-700 font-bold text-lg">
-                ℹ️
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-100 text-teal-700">
+                <CompassIcon className="h-5 w-5" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
                   <h4 className="text-sm font-bold text-slate-900">Sobre a Agência</h4>
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                    features.about ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"
+                  <span className={`text-[11px] font-semibold ${
+                    features.about ? "text-emerald-700" : "text-slate-500"
                   }`}>
-                    {features.about ? "Ativo no Site" : "Desativado (Oculto)"}
+                    {features.about ? "• Ativo no Site" : "• Oculto"}
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -417,16 +424,16 @@ export function TabSettings({
             features.booking ? "border-slate-200 bg-slate-50/50" : "border-slate-200/60 bg-slate-100/50 opacity-80"
           }`}>
             <div className="flex items-start gap-3.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 font-bold text-lg">
-                📅
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+                <CalendarIcon className="h-5 w-5" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
                   <h4 className="text-sm font-bold text-slate-900">Botão Planejar Passeio / Agendamento</h4>
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                    features.booking ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"
+                  <span className={`text-[11px] font-semibold ${
+                    features.booking ? "text-emerald-700" : "text-slate-500"
                   }`}>
-                    {features.booking ? "Ativo no Site" : "Desativado (Oculto)"}
+                    {features.booking ? "• Ativo no Site" : "• Oculto"}
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -457,16 +464,16 @@ export function TabSettings({
             features.cta !== false ? "border-slate-200 bg-slate-50/50" : "border-slate-200/60 bg-slate-100/50 opacity-80"
           }`}>
             <div className="flex items-start gap-3.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-100 text-cyan-700 font-bold text-lg">
-                📣
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-100 text-cyan-700">
+                <AnchorIcon className="h-5 w-5" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
                   <h4 className="text-sm font-bold text-slate-900">Chamada Final & Barco (CTA)</h4>
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                    features.cta !== false ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"
+                  <span className={`text-[11px] font-semibold ${
+                    features.cta !== false ? "text-emerald-700" : "text-slate-500"
                   }`}>
-                    {features.cta !== false ? "Ativo no Site" : "Desativado (Oculto)"}
+                    {features.cta !== false ? "• Ativo no Site" : "• Oculto"}
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -505,7 +512,7 @@ export function TabSettings({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 pb-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-2xl">🚧</span>
+              <AlertTriangleIcon className="h-5 w-5 text-amber-600 shrink-0" />
               <h3 className="text-lg font-bold text-slate-900">
                 Modo Em Construção / Manutenção do Site
               </h3>
@@ -557,7 +564,7 @@ export function TabSettings({
         >
           {maintenance.enabled ? (
             <div className="flex items-start gap-2.5">
-              <span className="text-lg leading-none">⚠️</span>
+              <AlertTriangleIcon className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
               <div>
                 <p className="font-bold">O Modo Em Construção está ATIVADO!</p>
                 <p className="mt-0.5 text-amber-800">
@@ -568,7 +575,7 @@ export function TabSettings({
             </div>
           ) : (
             <div className="flex items-start gap-2.5">
-              <span className="text-lg leading-none">✅</span>
+              <CheckIcon className="h-4 w-4 text-emerald-700 shrink-0 mt-0.5" />
               <div>
                 <p className="font-bold">O site está 100% PÚBLICO e acessível.</p>
                 <p className="mt-0.5 text-emerald-800">
@@ -743,10 +750,10 @@ export function TabSettings({
           <button
             type="button"
             onClick={handleExportJson}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-semibold px-5 py-3 text-xs shadow-sm transition"
+            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-semibold px-5 py-3 text-xs shadow-sm transition cursor-pointer"
           >
+            <DownloadIcon className="h-4 w-4" />
             <span>Baixar Cópia de Segurança (JSON)</span>
-            <span>💾</span>
           </button>
 
           <input
@@ -760,20 +767,19 @@ export function TabSettings({
           <button
             type="button"
             onClick={() => fileImportRef.current?.click()}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold px-5 py-3 text-xs shadow-sm transition"
+            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold px-5 py-3 text-xs shadow-sm transition cursor-pointer"
           >
             <span>Importar Backup (JSON)</span>
-            <span>📂</span>
           </button>
 
           <button
             type="button"
             disabled={isResetting}
             onClick={handleResetConfirm}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold px-5 py-3 text-xs shadow-sm transition sm:ml-auto"
+            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold px-5 py-3 text-xs shadow-sm transition sm:ml-auto cursor-pointer"
           >
+            <AlertTriangleIcon className="h-4 w-4" />
             <span>{isResetting ? "Restaurando..." : "Restaurar Padrões Originais"}</span>
-            <span>⚠️</span>
           </button>
         </div>
       </div>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Testimonial } from "@/lib/content-types";
+import { CloseIcon, PlusIcon } from "@/components/ui/icons";
 import { ImageUploader } from "./image-uploader";
 
 interface TabTestimonialsProps {
@@ -111,10 +112,10 @@ export function TabTestimonials({
         <button
           type="button"
           onClick={handleAdd}
-          className="inline-flex items-center gap-2 rounded-xl bg-brand-deep hover:bg-slate-800 text-white px-4 py-2 text-xs font-bold shadow transition self-start sm:self-auto"
+          className="inline-flex items-center gap-2 rounded-xl bg-brand-deep hover:bg-slate-800 text-white px-4 py-2 text-xs font-bold shadow transition self-start sm:self-auto cursor-pointer"
         >
+          <PlusIcon className="h-3.5 w-3.5" />
           <span>Adicionar Depoimento</span>
-          <span>➕</span>
         </button>
       </div>
 
@@ -142,8 +143,8 @@ export function TabTestimonials({
                     <p className="text-xs font-bold text-slate-800 truncate">
                       {item.name}
                     </p>
-                    <p className="text-[11px] text-amber-500 font-semibold mt-0.5">
-                      {"★".repeat(item.rating || 5)}
+                    <p className="text-[11px] text-amber-600 font-semibold mt-0.5">
+                      {item.rating || 5}/5 estrelas
                     </p>
                   </div>
 
@@ -153,9 +154,10 @@ export function TabTestimonials({
                       e.stopPropagation();
                       handleDelete(idx);
                     }}
-                    className="p-1 text-rose-400 hover:text-rose-600 text-xs shrink-0"
+                    aria-label="Excluir depoimento"
+                    className="p-1 text-rose-400 hover:text-rose-600 shrink-0 cursor-pointer"
                   >
-                    ✕
+                    <CloseIcon className="h-3.5 w-3.5" />
                   </button>
                 </div>
               );
@@ -193,9 +195,9 @@ export function TabTestimonials({
                   onChange={(e) => handleUpdate("rating", Number(e.target.value))}
                   className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-sea focus:outline-none font-bold text-amber-500"
                 >
-                  <option value={5}>★★★★★ (5 Estrelas)</option>
-                  <option value={4}>★★★★☆ (4 Estrelas)</option>
-                  <option value={3}>★★★☆☆ (3 Estrelas)</option>
+                  <option value={5}>5 Estrelas</option>
+                  <option value={4}>4 Estrelas</option>
+                  <option value={3}>3 Estrelas</option>
                 </select>
               </div>
             </div>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { RouteItem, Tour } from "@/lib/content-types";
 import { BOOKING_ROUTES, type BookingRouteOption } from "@/data/booking";
 import { TIDE_LEVELS, ALL_TIDE_KEYS, type TideLevelKey } from "@/lib/tide-engine";
+import { CloseIcon, WavesIcon } from "@/components/ui/icons";
 import { ImageUploader } from "./image-uploader";
 
 interface TabRoutesProps {
@@ -258,7 +259,6 @@ export function TabRoutes({
           isEnabled !== false ? "border-emerald-200 bg-emerald-50/70" : "border-slate-200 bg-slate-100"
         }`}>
           <div className="flex items-center gap-3">
-            <span className="text-xl">⛵</span>
             <div>
               <p className="text-xs sm:text-sm font-bold text-slate-900">
                 Status dos Roteiros no Site:{" "}
@@ -308,49 +308,49 @@ export function TabRoutes({
             type="button"
             onClick={() => setSubTab("booking")}
             className={[
-              "px-3 py-1.5 rounded-lg transition",
+              "px-3 py-1.5 rounded-lg transition cursor-pointer",
               subTab === "booking"
                 ? "bg-white text-brand-deep shadow-sm font-bold"
                 : "text-slate-600 hover:text-slate-900"
             ].join(" ")}
           >
-            🌊 Roteiros de Agendamento ({activeBookingRoutes.length})
+            Roteiros de Agendamento ({activeBookingRoutes.length})
           </button>
           <button
             type="button"
             onClick={() => setSubTab("home")}
             className={[
-              "px-3 py-1.5 rounded-lg transition",
+              "px-3 py-1.5 rounded-lg transition cursor-pointer",
               subTab === "home"
                 ? "bg-white text-brand-deep shadow-sm font-bold"
                 : "text-slate-600 hover:text-slate-900"
             ].join(" ")}
           >
-            🏠 Destaques da Home ({homeItems.length})
+            Destaques da Home ({homeItems.length})
           </button>
           <button
             type="button"
             onClick={() => setSubTab("tours")}
             className={[
-              "px-3 py-1.5 rounded-lg transition",
+              "px-3 py-1.5 rounded-lg transition cursor-pointer",
               subTab === "tours"
                 ? "bg-white text-brand-deep shadow-sm font-bold"
                 : "text-slate-600 hover:text-slate-900"
             ].join(" ")}
           >
-            ⛵ Catálogo /passeios ({tours.length})
+            Catálogo /passeios ({tours.length})
           </button>
           <button
             type="button"
             onClick={() => setSubTab("headers")}
             className={[
-              "px-3 py-1.5 rounded-lg transition",
+              "px-3 py-1.5 rounded-lg transition cursor-pointer",
               subTab === "headers"
                 ? "bg-white text-brand-deep shadow-sm font-bold"
                 : "text-slate-600 hover:text-slate-900"
             ].join(" ")}
           >
-            🏷️ Títulos & Cabeçalhos
+            Títulos & Cabeçalhos
           </button>
         </div>
       </div>
@@ -545,7 +545,7 @@ export function TabRoutes({
                         </p>
                       </div>
                       <p className="text-[10px] text-cyan-800 font-medium truncate mt-0.5">
-                        🌊 {route.bestTidesLabel}
+                        {route.bestTidesLabel}
                       </p>
                     </div>
 
@@ -555,10 +555,11 @@ export function TabRoutes({
                         e.stopPropagation();
                         handleDeleteBookingRoute(idx);
                       }}
-                      className="p-1 text-rose-400 hover:text-rose-600 text-xs shrink-0 cursor-pointer"
+                      aria-label="Excluir este roteiro"
+                      className="p-1 text-rose-400 hover:text-rose-600 shrink-0 cursor-pointer"
                       title="Excluir este roteiro"
                     >
-                      ✕
+                      <CloseIcon className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 );
@@ -566,7 +567,7 @@ export function TabRoutes({
             </div>
 
             <div className="p-3 rounded-2xl bg-sky-50 border border-sky-200/80 text-[11px] text-sky-900 leading-relaxed">
-              💡 <strong>Sincronização com Marés:</strong> Estes roteiros aparecem no modal <em>"Planejar passeio"</em> e na página <em>/agendamento</em>. As condições da maré desabilitam/esmaecem automaticamente roteiros com paradas desfavoráveis na data selecionada.
+              <strong>Sincronização com Marés:</strong> Estes roteiros aparecem no modal <em>&quot;Planejar passeio&quot;</em> e na página <em>/agendamento</em>. As condições da maré desabilitam/esmaecem automaticamente roteiros com paradas desfavoráveis na data selecionada.
             </div>
           </div>
 
@@ -575,7 +576,7 @@ export function TabRoutes({
             <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm space-y-6">
               <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-700 bg-cyan-100/80 px-2.5 py-0.5 rounded-full">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-brand-tide">
                     Roteiro de Agendamento #{selectedBookingIndex + 1}
                   </span>
                   <h3 className="text-lg font-bold text-slate-900 mt-1">
@@ -630,7 +631,7 @@ export function TabRoutes({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/80 pb-2.5">
                   <div>
                     <h4 className="text-xs font-extrabold uppercase tracking-wider text-brand-deep flex items-center gap-1.5">
-                      <span>🌊</span>
+                      <WavesIcon className="h-3.5 w-3.5 text-brand-sea shrink-0" />
                       <span>Melhores Condições de Maré (Sincronização BTS)</span>
                     </h4>
                     <p className="text-[11px] text-slate-500">
@@ -804,9 +805,10 @@ export function TabRoutes({
                         e.stopPropagation();
                         handleDeleteHomeItem(idx);
                       }}
-                      className="p-1 text-rose-400 hover:text-rose-600 text-xs shrink-0"
+                      aria-label="Remover item"
+                      className="p-1 text-rose-400 hover:text-rose-600 shrink-0 cursor-pointer"
                     >
-                      ✕
+                      <CloseIcon className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 );
@@ -906,9 +908,10 @@ export function TabRoutes({
                         e.stopPropagation();
                         handleDeleteTour(idx);
                       }}
-                      className="p-1 text-rose-400 hover:text-rose-600 text-xs shrink-0"
+                      aria-label="Excluir roteiro"
+                      className="p-1 text-rose-400 hover:text-rose-600 shrink-0 cursor-pointer"
                     >
-                      ✕
+                      <CloseIcon className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 );

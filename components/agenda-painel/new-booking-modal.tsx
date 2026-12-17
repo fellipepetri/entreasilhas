@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { BOOKING_ROUTES } from "@/data/booking";
 import type { BookingItem } from "@/lib/booking-types";
+import { CloseIcon, PlusIcon } from "@/components/ui/icons";
 
 interface NewBookingModalProps {
   isOpen: boolean;
@@ -152,11 +153,13 @@ export function NewBookingModal({
         aria-hidden="true"
       />
 
-      <div className="relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[2rem] border border-white/20 bg-gradient-to-b from-slate-900 via-slate-900 to-[#071d3a] p-5 sm:p-8 text-white shadow-2xl animate-scaleUp">
+      <div className="relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[2rem] border border-white/20 bg-slate-900 p-5 sm:p-8 text-white shadow-2xl animate-scaleUp">
         {/* Topo do Modal */}
         <div className="flex items-center justify-between border-b border-white/10 pb-4">
           <div className="flex items-center gap-3">
-            <span className="text-2xl">➕</span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-cyan-300">
+              <PlusIcon className="h-4 w-4" />
+            </span>
             <div>
               <h3 className="text-xl font-extrabold text-white">
                 {mode === "reserva" ? "Cadastrar Nova Reserva" : "Bloquear Data no Calendário"}
@@ -170,9 +173,10 @@ export function NewBookingModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white/80 hover:bg-white/20 hover:text-white"
+            aria-label="Fechar"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white/80 hover:bg-white/20 hover:text-white cursor-pointer"
           >
-            ✕
+            <CloseIcon className="h-4 w-4" />
           </button>
         </div>
 
@@ -182,25 +186,25 @@ export function NewBookingModal({
             type="button"
             onClick={() => setMode("reserva")}
             className={[
-              "flex-1 rounded-lg py-2 text-xs font-bold transition",
+              "flex-1 rounded-lg py-2 text-xs font-bold transition cursor-pointer",
               mode === "reserva"
                 ? "bg-cyan-500 text-slate-950 shadow-sm"
                 : "text-slate-300 hover:text-white"
             ].join(" ")}
           >
-            🛥️ Nova Reserva de Cliente
+            Nova Reserva de Cliente
           </button>
           <button
             type="button"
             onClick={() => setMode("bloqueio")}
             className={[
-              "flex-1 rounded-lg py-2 text-xs font-bold transition",
+              "flex-1 rounded-lg py-2 text-xs font-bold transition cursor-pointer",
               mode === "bloqueio"
                 ? "bg-rose-500 text-white shadow-sm"
                 : "text-slate-300 hover:text-white"
             ].join(" ")}
           >
-            🚫 Bloquear Data (Manutenção)
+            Bloquear Data (Manutenção)
           </button>
         </div>
 
@@ -410,9 +414,9 @@ export function NewBookingModal({
                     onChange={(e) => setPaidOption(e.target.value as "total" | "sinal" | "pendente")}
                     className="w-full rounded-xl border border-white/15 bg-slate-900 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
                   >
-                    <option value="sinal">🪙 50% Pago (Sinal Recebido)</option>
-                    <option value="total">✅ 100% Pago (Valor Total)</option>
-                    <option value="pendente">⏳ Falta Pagar (Pendente)</option>
+                    <option value="sinal">50% Pago (Sinal Recebido)</option>
+                    <option value="total">100% Pago (Valor Total)</option>
+                    <option value="pendente">Falta Pagar (Pendente)</option>
                   </select>
                 </div>
 
@@ -464,7 +468,7 @@ export function NewBookingModal({
           <form onSubmit={handleSubmitBlock} className="space-y-4">
             <div className="rounded-xl border border-rose-500/30 bg-rose-950/20 p-4 space-y-3">
               <span className="text-xs font-bold uppercase tracking-wider text-rose-300 block">
-                🚫 Bloquear Dia no Calendário
+                Bloquear Dia no Calendário
               </span>
               <p className="text-xs text-slate-300 leading-relaxed">
                 A data selecionada não aceitará novas reservas no sistema de agendamento e ficará destacada como bloqueada no calendário.

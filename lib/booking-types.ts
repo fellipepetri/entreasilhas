@@ -16,6 +16,10 @@ export interface BookingFinancial {
   paymentMethod: "PIX" | "Cartão de Crédito" | "WhatsApp" | "Dinheiro" | "Transferência";
   paymentStatus: PaymentStatus;
   paidAt: string | null;
+  checkoutUrl?: string | null;
+  orderNsu?: string | null;
+  transactionNsu?: string | null;
+  infinitepaySlug?: string | null;
 }
 
 export interface BookingGuests {

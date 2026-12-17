@@ -1,6 +1,18 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import {
+  AlertTriangleIcon,
+  CameraIcon,
+  CheckIcon,
+  CloseIcon,
+  EyeIcon,
+  FilmIcon,
+  MapPinIcon,
+  RotateCwIcon,
+  TrashIcon,
+  WavesIcon
+} from "@/components/ui/icons";
 
 interface MediaItem {
   fileName: string;
@@ -138,10 +150,9 @@ export function MediaManager() {
       {/* Topo do Gerenciador */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-50 border border-cyan-200 text-cyan-800 text-xs font-semibold mb-2">
-            <span>📁</span>
-            <span>Armazenamento & Mídias</span>
-          </div>
+          <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-brand-tide mb-1">
+            Armazenamento & Mídias
+          </span>
           <h3 className="text-lg font-bold text-slate-900">
             Gerenciador de Mídias Enviadas
           </h3>
@@ -155,10 +166,10 @@ export function MediaManager() {
             type="button"
             onClick={fetchMedia}
             disabled={isLoading}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-sm transition"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-sm transition cursor-pointer"
             title="Atualizar lista de mídias"
           >
-            <span className={isLoading ? "animate-spin inline-block" : ""}>🔄</span>
+            <RotateCwIcon className={`h-3.5 w-3.5 ${isLoading ? "animate-spin" : ""}`} />
             <span>Atualizar</span>
           </button>
 
@@ -166,10 +177,10 @@ export function MediaManager() {
             <button
               type="button"
               onClick={() => setConfirmDeleteOrphansOpen(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition hover:scale-[1.02] active:scale-[0.99]"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition cursor-pointer"
               title="Excluir de uma só vez todas as mídias não vinculadas"
             >
-              <span>🧹</span>
+              <TrashIcon className="h-3.5 w-3.5" />
               <span>Limpar Órfãos ({stats.orphanedCount})</span>
             </button>
           )}
@@ -179,14 +190,14 @@ export function MediaManager() {
       {/* Alertas */}
       {successMessage && (
         <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-xs text-emerald-800 flex items-center gap-2.5 animate-fadeIn">
-          <span className="text-base">✅</span>
+          <CheckIcon className="h-4 w-4 text-emerald-600 shrink-0" />
           <p className="font-medium">{successMessage}</p>
         </div>
       )}
 
       {errorMessage && (
         <div className="rounded-2xl border border-rose-300 bg-rose-50 p-4 text-xs text-rose-800 flex items-center gap-2.5 animate-fadeIn">
-          <span className="text-base">⚠️</span>
+          <AlertTriangleIcon className="h-4 w-4 text-rose-600 shrink-0" />
           <p className="font-medium">{errorMessage}</p>
         </div>
       )}
@@ -217,10 +228,10 @@ export function MediaManager() {
             <span className="text-xs text-slate-500 font-medium">Vídeos & Fotos</span>
             <div className="mt-1 flex items-center gap-3 text-xs font-semibold text-slate-700">
               <span className="inline-flex items-center gap-1">
-                <span>🎥</span> {stats.videosCount} vídeos
+                <FilmIcon className="h-3.5 w-3.5 text-slate-500" /> {stats.videosCount} vídeos
               </span>
               <span className="inline-flex items-center gap-1">
-                <span>🖼️</span> {stats.imagesCount} fotos
+                <CameraIcon className="h-3.5 w-3.5 text-slate-500" /> {stats.imagesCount} fotos
               </span>
             </div>
           </div>
@@ -254,35 +265,38 @@ export function MediaManager() {
           <button
             type="button"
             onClick={() => setSelectedFilter("video")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 cursor-pointer inline-flex items-center gap-1.5 ${
               selectedFilter === "video"
                 ? "bg-slate-900 text-white"
                 : "bg-slate-100 hover:bg-slate-200 text-slate-700"
             }`}
           >
-            🎥 Vídeos ({stats?.videosCount || 0})
+            <FilmIcon className="h-3.5 w-3.5" />
+            <span>Vídeos ({stats?.videosCount || 0})</span>
           </button>
           <button
             type="button"
             onClick={() => setSelectedFilter("image")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 cursor-pointer inline-flex items-center gap-1.5 ${
               selectedFilter === "image"
                 ? "bg-slate-900 text-white"
                 : "bg-slate-100 hover:bg-slate-200 text-slate-700"
             }`}
           >
-            🖼️ Imagens ({stats?.imagesCount || 0})
+            <CameraIcon className="h-3.5 w-3.5" />
+            <span>Imagens ({stats?.imagesCount || 0})</span>
           </button>
           <button
             type="button"
             onClick={() => setSelectedFilter("orphan")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 cursor-pointer inline-flex items-center gap-1.5 ${
               selectedFilter === "orphan"
                 ? "bg-amber-500 text-white"
                 : "bg-amber-100 hover:bg-amber-200 text-amber-800"
             }`}
           >
-            ⚠️ Órfãos ({stats?.orphanedCount || 0})
+            <AlertTriangleIcon className="h-3.5 w-3.5" />
+            <span>Órfãos ({stats?.orphanedCount || 0})</span>
           </button>
         </div>
 
@@ -292,15 +306,16 @@ export function MediaManager() {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Buscar por nome de arquivo..."
-            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-brand-sea focus:outline-none"
+            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-brand-sea focus:outline-none pr-8"
           />
           {searchTerm && (
             <button
               type="button"
               onClick={() => setSearchTerm("")}
-              className="absolute right-2.5 top-2 text-slate-400 hover:text-slate-600 text-xs"
+              aria-label="Limpar busca"
+              className="absolute right-2.5 top-2 text-slate-400 hover:text-slate-600 cursor-pointer"
             >
-              ✕
+              <CloseIcon className="h-3.5 w-3.5" />
             </button>
           )}
         </div>
@@ -314,7 +329,7 @@ export function MediaManager() {
         </div>
       ) : filteredFiles.length === 0 ? (
         <div className="py-12 text-center rounded-2xl border border-dashed border-slate-200 p-6">
-          <span className="text-3xl block mb-2">🌊</span>
+          <WavesIcon className="h-7 w-7 mx-auto mb-2 text-brand-sea" />
           <p className="text-sm font-semibold text-slate-700">
             Nenhuma mídia encontrada
           </p>
@@ -363,8 +378,8 @@ export function MediaManager() {
                     className="w-full h-full object-cover group-hover:scale-105 transition"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-slate-400 text-xs">
-                    📄
+                  <div className="w-full h-full flex items-center justify-center text-slate-400 text-[10px] font-mono uppercase">
+                    {file.extension || "ARQ"}
                   </div>
                 )}
 
@@ -396,13 +411,13 @@ export function MediaManager() {
                         key={i}
                         className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-900 text-[11px] font-bold border border-cyan-200"
                       >
-                        <span>📍</span>
+                        <MapPinIcon className="h-3 w-3 shrink-0" />
                         <span>{loc}</span>
                       </span>
                     ))
                   ) : (
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold border border-amber-200">
-                      <span>⚠️</span>
+                      <AlertTriangleIcon className="h-3 w-3 shrink-0" />
                       <span>Não Utilizado (Órfão - seguro para excluir)</span>
                     </span>
                   )}
@@ -419,34 +434,36 @@ export function MediaManager() {
                 <button
                   type="button"
                   onClick={() => handleCopy(file.url)}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition ${
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition cursor-pointer ${
                     copiedUrl === file.url
                       ? "border-emerald-500 bg-emerald-50 text-emerald-700"
                       : "border-slate-300 bg-white hover:bg-slate-50 text-slate-700"
                   }`}
                   title="Copiar URL para colar nos campos do painel"
                 >
-                  <span>{copiedUrl === file.url ? "✓" : "📋"}</span>
+                  {copiedUrl === file.url && <CheckIcon className="h-3.5 w-3.5" />}
                   <span>{copiedUrl === file.url ? "Copiado!" : "Copiar Link"}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setPreviewMedia(file)}
-                  className="p-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs transition"
+                  className="p-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition cursor-pointer"
+                  aria-label="Visualizar mídia"
                   title="Visualizar mídia"
                 >
-                  👁️
+                  <EyeIcon className="h-4 w-4" />
                 </button>
 
                 <button
                   type="button"
                   disabled={deletingFileName === file.fileName}
                   onClick={() => setFilePendingDelete(file)}
-                  className="p-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs transition disabled:opacity-50"
+                  className="p-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 transition disabled:opacity-50 cursor-pointer"
+                  aria-label="Excluir arquivo do servidor"
                   title="Excluir arquivo do servidor"
                 >
-                  🗑️
+                  <TrashIcon className="h-4 w-4" />
                 </button>
               </div>
             </div>
@@ -458,8 +475,8 @@ export function MediaManager() {
       {filePendingDelete && (
         <div className="fixed inset-0 z-[9999] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl mx-auto">
-              🗑️
+            <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+              <TrashIcon className="h-5 w-5" />
             </div>
             <div className="text-center">
               <h4 className="text-base font-bold text-slate-900">
@@ -473,7 +490,8 @@ export function MediaManager() {
             {filePendingDelete.usedIn.length > 0 ? (
               <div className="rounded-2xl border border-rose-300 bg-rose-50 p-3 text-xs text-rose-800 space-y-1">
                 <p className="font-bold flex items-center gap-1.5">
-                  <span>⚠️</span> Atenção: Esta mídia está em uso no site!
+                  <AlertTriangleIcon className="h-4 w-4 shrink-0" />
+                  <span>Atenção: Esta mídia está em uso no site!</span>
                 </p>
                 <p className="text-[11px] leading-tight text-rose-700">
                   Ela está aplicada em:{" "}
@@ -515,8 +533,8 @@ export function MediaManager() {
       {confirmDeleteOrphansOpen && (
         <div className="fixed inset-0 z-[9999] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto">
-              🧹
+            <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto">
+              <TrashIcon className="h-5 w-5" />
             </div>
             <div className="text-center">
               <h4 className="text-base font-bold text-slate-900">
@@ -570,9 +588,10 @@ export function MediaManager() {
               <button
                 type="button"
                 onClick={() => setPreviewMedia(null)}
-                className="text-slate-400 hover:text-white p-1 text-sm"
+                aria-label="Fechar pré-visualização"
+                className="text-slate-400 hover:text-white p-1 cursor-pointer"
               >
-                ✕
+                <CloseIcon className="h-4 w-4" />
               </button>
             </div>
 
@@ -605,9 +624,10 @@ export function MediaManager() {
               <button
                 type="button"
                 onClick={() => handleCopy(previewMedia.url)}
-                className="px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition cursor-pointer"
               >
-                {copiedUrl === previewMedia.url ? "✓ Copiado!" : "Copiar URL"}
+                {copiedUrl === previewMedia.url && <CheckIcon className="h-3.5 w-3.5" />}
+                <span>{copiedUrl === previewMedia.url ? "Copiado!" : "Copiar URL"}</span>
               </button>
             </div>
           </div>

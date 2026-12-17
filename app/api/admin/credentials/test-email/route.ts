@@ -18,7 +18,7 @@ export async function POST(request: Request) {
 
     const result = await sendSecurityEmail({
       to: targetEmail,
-      subject: "🧪 Teste de Conexão 2FA Entre as Ilhas",
+      subject: "Teste de Conexão 2FA Entre as Ilhas",
       code: testCode,
       username: config.username
     });

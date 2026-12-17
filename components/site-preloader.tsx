@@ -126,16 +126,9 @@ export function SitePreloader() {
         isExiting ? "opacity-0" : "opacity-100"
       }`}
       style={{
-        background:
-          "radial-gradient(circle at center, #092648 0%, #06172d 45%, #030d1a 100%)"
+        background: "#061830"
       }}
     >
-      {/* Luz ambiente azul tropical ao fundo */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-10 opacity-40 blur-3xl bg-[radial-gradient(circle_at_50%_45%,rgba(34,211,238,0.35)_0%,rgba(16,185,129,0.15)_35%,transparent_70%)]"
-      />
-
       <div className="relative flex flex-col items-center justify-center px-6">
         {/* ========================================================
             CONTAINER DA LOGO COM EFEITOS ORBITAIS AO REDOR
@@ -180,7 +173,7 @@ export function SitePreloader() {
             }`}
           >
             <svg
-              className="h-full w-full overflow-visible drop-shadow-[0_0_25px_rgba(34,211,238,0.3)]"
+              className="h-full w-full overflow-visible"
               viewBox="0 0 100 100"
               role="progressbar"
               aria-valuenow={Math.round(progress)}
@@ -242,7 +235,7 @@ export function SitePreloader() {
                 strokeWidth="2.5"
               />
 
-              {/* Arco de progresso ativo com gradiente tropical e glow neon */}
+              {/* Arco de progresso ativo no anel ao redor da logo */}
               <circle
                 cx="50"
                 cy="50"
@@ -255,9 +248,7 @@ export function SitePreloader() {
                 strokeDashoffset={strokeDashoffset}
                 transform="rotate(-90 50 50)"
                 style={{
-                  transition: "stroke-dashoffset 200ms ease-out",
-                  filter:
-                    "drop-shadow(0 0 8px rgba(34, 211, 238, 0.9)) drop-shadow(0 0 14px rgba(52, 211, 153, 0.45))",
+                  transition: "stroke-dashoffset 200ms ease-out"
                 }}
               />
 
@@ -292,13 +283,8 @@ export function SitePreloader() {
                 <circle
                   cx={50 + radius}
                   cy="50"
-                  r="2.8"
+                  r="2.6"
                   fill="#ffffff"
-                  filter="url(#preloader-tip-glow)"
-                  style={{
-                    filter:
-                      "drop-shadow(0 0 4px #ffffff) drop-shadow(0 0 8px rgba(34, 211, 238, 1))",
-                  }}
                 />
               </g>
             </svg>
@@ -316,7 +302,7 @@ export function SitePreloader() {
               isExiting ? "animate-preloader-logo-out" : "animate-preloader-logo-in"
             }`}
           >
-            <div className="relative h-24 w-24 sm:h-32 sm:w-32 drop-shadow-[0_12px_32px_rgba(34,211,238,0.40)]">
+            <div className="relative h-24 w-24 sm:h-32 sm:w-32">
               <Image
                 src="/images/logoeai.png"
                 alt="Entre as Ilhas"

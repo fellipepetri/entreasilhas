@@ -1,6 +1,15 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import {
+  AlertTriangleIcon,
+  CheckIcon,
+  EyeIcon,
+  EyeOffIcon,
+  LockIcon,
+  ShieldIcon,
+  SmartphoneIcon
+} from "@/components/ui/icons";
 
 export function SecuritySettings() {
   const [currentUsername, setCurrentUsername] = useState("admin");
@@ -313,8 +322,8 @@ export function SecuritySettings() {
       {/* Card 1: Alteração de Usuário e Senha */}
       <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
         <div className="border-b border-slate-100 pb-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-50 border border-cyan-200 text-cyan-800 text-xs font-semibold mb-2">
-            <span>🛡️</span>
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-brand-tide mb-1.5">
+            <ShieldIcon className="h-3.5 w-3.5" />
             <span>Segurança & Controle de Acesso</span>
           </div>
           <h3 className="text-lg font-bold text-slate-900">
@@ -328,14 +337,14 @@ export function SecuritySettings() {
         {/* Alertas */}
         {successMessage && (
           <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-xs text-emerald-800 flex items-center gap-2.5 animate-fadeIn">
-            <span className="text-base">✅</span>
+            <CheckIcon className="h-4 w-4 text-emerald-600 shrink-0" />
             <p className="font-medium">{successMessage}</p>
           </div>
         )}
 
         {errorMessage && (
           <div className="rounded-2xl border border-rose-300 bg-rose-50 p-4 text-xs text-rose-800 flex items-center gap-2.5 animate-fadeIn">
-            <span className="text-base">⚠️</span>
+            <AlertTriangleIcon className="h-4 w-4 text-rose-600 shrink-0" />
             <p className="font-medium">{errorMessage}</p>
           </div>
         )}
@@ -345,14 +354,15 @@ export function SecuritySettings() {
           <div className="rounded-2xl border-2 border-cyan-400 bg-cyan-950 p-5 text-white space-y-3 animate-fadeIn">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
-                <span>🔑</span> Sua Chave de Recuperação de Emergência
+                <LockIcon className="h-3.5 w-3.5" />
+                <span>Sua Chave de Recuperação de Emergência</span>
               </span>
               <button
                 type="button"
                 onClick={handleCopyEmergencyCode}
-                className="px-3 py-1 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-bold transition flex items-center gap-1"
+                className="px-3 py-1 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-bold transition flex items-center gap-1 cursor-pointer"
               >
-                <span>{copiedCode ? "✓" : "📋"}</span>
+                {copiedCode && <CheckIcon className="h-3.5 w-3.5" />}
                 <span>{copiedCode ? "Copiado!" : "Copiar Chave"}</span>
               </button>
             </div>
@@ -411,9 +421,11 @@ export function SecuritySettings() {
                 <button
                   type="button"
                   onClick={() => setShowNewPassword(!showNewPassword)}
-                  className="absolute right-3 top-2.5 text-xs text-slate-400 hover:text-slate-600"
+                  className="absolute right-2.5 top-2 text-slate-500 hover:text-slate-700 p-1 cursor-pointer"
+                  aria-label={showNewPassword ? "Ocultar nova senha" : "Exibir nova senha"}
+                  title={showNewPassword ? "Ocultar nova senha" : "Exibir nova senha"}
                 >
-                  {showNewPassword ? "👁️" : "🙈"}
+                  {showNewPassword ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
                 </button>
               </div>
             </div>
@@ -433,9 +445,11 @@ export function SecuritySettings() {
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3 top-2.5 text-xs text-slate-400 hover:text-slate-600"
+                  className="absolute right-2.5 top-2 text-slate-500 hover:text-slate-700 p-1 cursor-pointer"
+                  aria-label={showConfirmPassword ? "Ocultar confirmação de senha" : "Exibir confirmação de senha"}
+                  title={showConfirmPassword ? "Ocultar confirmação de senha" : "Exibir confirmação de senha"}
                 >
-                  {showConfirmPassword ? "👁️" : "🙈"}
+                  {showConfirmPassword ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
                 </button>
               </div>
             </div>
@@ -458,9 +472,11 @@ export function SecuritySettings() {
               <button
                 type="button"
                 onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                className="absolute right-3 top-2.5 text-xs text-slate-400 hover:text-slate-600"
+                className="absolute right-2.5 top-2 text-slate-500 hover:text-slate-700 p-1 cursor-pointer"
+                aria-label={showCurrentPassword ? "Ocultar senha atual" : "Exibir senha atual"}
+                title={showCurrentPassword ? "Ocultar senha atual" : "Exibir senha atual"}
               >
-                {showCurrentPassword ? "👁️" : "🙈"}
+                {showCurrentPassword ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
               </button>
             </div>
           </div>
@@ -478,8 +494,8 @@ export function SecuritySettings() {
                 </>
               ) : (
                 <>
+                  <LockIcon className="h-3.5 w-3.5" />
                   <span>Salvar Alterações de Acesso</span>
-                  <span>🔒</span>
                 </>
               )}
             </button>
@@ -490,8 +506,8 @@ export function SecuritySettings() {
       {/* Card 2: Autenticação em Duas Etapas (2FA) */}
       <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
         <div className="border-b border-slate-100 pb-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold mb-2">
-            <span>🔐</span>
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-1.5">
+            <ShieldIcon className="h-3.5 w-3.5" />
             <span>Duplo Fator de Autenticação (2FA)</span>
           </div>
           <h3 className="text-lg font-bold text-slate-900">
@@ -544,10 +560,9 @@ export function SecuritySettings() {
                 type="button"
                 onClick={handleTestEmail}
                 disabled={isTestingEmail}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-sm transition shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-sm transition shrink-0 cursor-pointer"
               >
                 <span>{isTestingEmail ? "Testando..." : "Testar Envio"}</span>
-                <span>📧</span>
               </button>
             </div>
             <p className="text-[11px] text-slate-400 mt-1">
@@ -570,8 +585,8 @@ export function SecuritySettings() {
           <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <span className="text-xs font-bold text-slate-900 block flex items-center gap-1.5">
-                  <span>📬</span> Servidor de Saída de Email (SMTP / Gmail / Resend)
+                <span className="text-xs font-bold text-slate-900 block">
+                  Servidor de Saída de Email (SMTP / Gmail / Resend)
                 </span>
                 <span className="text-[11px] text-slate-600">
                   Status atual:{" "}
@@ -589,10 +604,9 @@ export function SecuritySettings() {
               <button
                 type="button"
                 onClick={() => setShowSmtpConfig(!showSmtpConfig)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold shadow-sm transition self-start sm:self-center"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold shadow-sm transition self-start sm:self-center cursor-pointer"
               >
                 <span>{showSmtpConfig ? "Ocultar Configuração" : "Configurar SMTP / Gmail"}</span>
-                <span>⚙️</span>
               </button>
             </div>
 
@@ -603,7 +617,7 @@ export function SecuritySettings() {
                   <button
                     type="button"
                     onClick={() => setSmtpProvider("gmail")}
-                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition ${
+                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition cursor-pointer ${
                       smtpProvider === "gmail"
                         ? "bg-slate-900 text-white border-slate-900"
                         : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
@@ -614,7 +628,7 @@ export function SecuritySettings() {
                   <button
                     type="button"
                     onClick={() => setSmtpProvider("resend")}
-                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition ${
+                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition cursor-pointer ${
                       smtpProvider === "resend"
                         ? "bg-slate-900 text-white border-slate-900"
                         : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
@@ -627,8 +641,8 @@ export function SecuritySettings() {
                 {smtpProvider === "gmail" ? (
                   <div className="space-y-3">
                     <div className="p-3 bg-cyan-50 rounded-xl border border-cyan-200 text-xs text-cyan-900 space-y-1">
-                      <p className="font-bold flex items-center gap-1">
-                        <span>💡</span> Como usar o Gmail gratuitamente:
+                      <p className="font-bold">
+                        Como usar o Gmail gratuitamente:
                       </p>
                       <p className="text-[11px] leading-relaxed">
                         1. Acesse sua Conta Google em <strong>myaccount.google.com/apppasswords</strong>.<br />
@@ -692,9 +706,11 @@ export function SecuritySettings() {
                         <button
                           type="button"
                           onClick={() => setShowSmtpPass(!showSmtpPass)}
-                          className="absolute right-3 top-2 text-xs text-slate-400 hover:text-slate-600"
+                          className="absolute right-2.5 top-1.5 text-slate-500 hover:text-slate-700 p-1 cursor-pointer"
+                          aria-label={showSmtpPass ? "Ocultar senha de app" : "Exibir senha de app"}
+                          title={showSmtpPass ? "Ocultar senha de app" : "Exibir senha de app"}
                         >
-                          {showSmtpPass ? "👁️" : "🙈"}
+                          {showSmtpPass ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
                         </button>
                       </div>
                     </div>
@@ -748,8 +764,8 @@ export function SecuritySettings() {
           <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <span className="text-xs font-bold text-slate-900 block flex items-center gap-1.5">
-                  <span>🔑</span> Chave de Emergência Master
+                <span className="text-xs font-bold text-slate-900 block">
+                  Chave de Emergência Master
                 </span>
                 <span className="text-[11px] text-slate-500">
                   {hasEmergencyCode
@@ -760,10 +776,9 @@ export function SecuritySettings() {
               <button
                 type="button"
                 onClick={handleRegenerateEmergencyCode}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold shadow-sm transition self-start sm:self-center"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold shadow-sm transition self-start sm:self-center cursor-pointer"
               >
                 <span>Gerar Nova Chave</span>
-                <span>⚡</span>
               </button>
             </div>
             <p className="text-[11px] text-slate-500 leading-relaxed">
@@ -777,8 +792,8 @@ export function SecuritySettings() {
       <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
         <div className="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-50 border border-cyan-200 text-cyan-800 text-xs font-semibold mb-2">
-              <span>💻📱</span>
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-brand-tide mb-1.5">
+              <SmartphoneIcon className="h-3.5 w-3.5" />
               <span>Dispositivos Confiáveis & Navegadores</span>
             </div>
             <h3 className="text-lg font-bold text-slate-900">
@@ -797,7 +812,7 @@ export function SecuritySettings() {
               <button
                 type="button"
                 onClick={() => setShowRevokeConfirm(true)}
-                className="px-3 py-1 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition"
+                className="px-3 py-1 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition cursor-pointer"
               >
                 Revogar Todos
               </button>
@@ -809,7 +824,7 @@ export function SecuritySettings() {
         {showRevokeConfirm && (
           <div className="rounded-2xl border border-rose-300 bg-rose-50/70 p-5 space-y-3 animate-fadeIn">
             <div className="flex items-center gap-2 text-rose-900 font-bold text-xs">
-              <span className="text-base">⚠️</span>
+              <AlertTriangleIcon className="h-4 w-4 text-rose-600 shrink-0" />
               <span>Revogar todos os dispositivos autorizados?</span>
             </div>
             <p className="text-xs text-rose-800/90 leading-relaxed">
@@ -867,8 +882,7 @@ export function SecuritySettings() {
                 {trustedDevicesList.map((dev) => (
                   <tr key={dev.id} className="hover:bg-slate-50/60 transition">
                     <td className="px-4 py-3">
-                      <div className="font-bold text-slate-900 flex items-center gap-2">
-                        <span>🖥️</span>
+                      <div className="font-bold text-slate-900">
                         <span>{dev.label || "Navegador Autorizado"}</span>
                       </div>
                       <span className="text-[10px] text-slate-400 font-mono">
@@ -895,7 +909,7 @@ export function SecuritySettings() {
                     </td>
                     <td className="px-4 py-3 text-right">
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                         Confiável (90d)
                       </span>
                     </td>
@@ -906,7 +920,6 @@ export function SecuritySettings() {
           </div>
         ) : (
           <div className="p-5 rounded-2xl border border-dashed border-slate-300 bg-slate-50 text-center space-y-1.5">
-            <span className="text-2xl block">🌐</span>
             <p className="text-xs font-semibold text-slate-800">
               Nenhum dispositivo registrado na lista de confiança ainda
             </p>

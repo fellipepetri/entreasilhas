@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { PanoramaScene } from "@/data/experience-360";
+import { CameraIcon, CloseIcon, DownloadIcon } from "@/components/ui/icons";
 
 interface PhotoModeModalProps {
   imageDataUrl: string | null;
@@ -236,8 +237,8 @@ export function PhotoModeModal({
       >
         {/* Cabeçalho */}
         <div className="shrink-0 p-4 sm:p-5 border-b border-white/10 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-xl">📸</span>
+          <div className="flex items-center gap-2.5">
+            <CameraIcon className="w-5 h-5 text-cyan-300 shrink-0" />
             <div>
               <h3 className="font-bold text-base sm:text-lg text-white leading-tight">
                 Modo Fotógrafo — Cartão Postal 360°
@@ -253,7 +254,7 @@ export function PhotoModeModal({
             className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition focus:outline-none"
             aria-label="Fechar"
           >
-            ✕
+            <CloseIcon className="w-4 h-4" />
           </button>
         </div>
 
@@ -294,15 +295,14 @@ export function PhotoModeModal({
               className="flex-1 sm:flex-initial px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-medium text-xs sm:text-sm transition flex items-center justify-center gap-2"
             >
               <span>Compartilhar</span>
-              <span>📤</span>
             </button>
             <button
               type="button"
               onClick={handleDownload}
-              className="flex-1 sm:flex-initial px-6 py-2.5 rounded-full bg-gradient-to-r from-cyan-500 to-sky-600 hover:from-cyan-400 hover:to-sky-500 text-white font-bold text-xs sm:text-sm transition shadow-lg flex items-center justify-center gap-2"
+              className="flex-1 sm:flex-initial px-6 py-2.5 rounded-full bg-[linear-gradient(135deg,#16c2c0,#1498d5)] hover:brightness-105 text-white font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2"
             >
+              <DownloadIcon className="w-4 h-4 shrink-0" />
               <span>Baixar Foto (PNG)</span>
-              <span>💾</span>
             </button>
           </div>
         </div>

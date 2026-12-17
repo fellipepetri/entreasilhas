@@ -18,6 +18,16 @@ import {
 } from "@/lib/tide-engine";
 import { PlanTourWeather } from "./plan-tour-weather";
 import { TideWarningDialog } from "./tide-warning-dialog";
+import {
+  AlertTriangleIcon,
+  ArrowUpRightIcon,
+  CalendarIcon,
+  CheckIcon,
+  CompassIcon,
+  LockIcon,
+  ShieldIcon,
+  WhatsAppIcon
+} from "@/components/ui/icons";
 
 const MONTH_NAMES = [
   "Janeiro",
@@ -426,7 +436,7 @@ export function BookingPageContent() {
   const selectedLunchObj = LUNCH_PREFERENCES.find((l) => l.id === lunchPreference);
   const selectedPaymentObj = PAYMENT_METHODS.find((p) => p.id === paymentMethod);
 
-  const whatsappMessage = `🛥️ *SOLICITAÇÃO DE AGENDAMENTO — ENTRE AS ILHAS*
+  const whatsappMessage = `*SOLICITAÇÃO DE AGENDAMENTO — ENTRE AS ILHAS*
 Reserva: *#${submittedBookingCode || "NOVA"}*
 
 *DETALHES DO PASSEIO:*
@@ -453,10 +463,9 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
       <div className="mx-auto w-full max-w-7xl xl:max-w-[1420px] 2xl:max-w-[1520px] px-4 sm:px-6 lg:px-8">
         {/* Banner de Título */}
         <div className="mb-8 sm:mb-12">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-100/80 border border-cyan-300 text-cyan-900 text-xs font-bold uppercase tracking-wider mb-3">
-            <span>⚓</span>
-            <span>Sistema Oficial de Agendamento</span>
-          </div>
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand-sea mb-2.5">
+            Agendamento de Passeios
+          </p>
 
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-brand-deep leading-[1.08]">
             Agendamento de Passeio Náutico
@@ -474,51 +483,50 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                   window.dispatchEvent(new CustomEvent("entreasilhas:open-plan-tour-modal"));
                 }
               }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition cursor-pointer active:scale-95"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-brand-deep hover:bg-brand-tide text-white font-bold text-xs sm:text-sm transition cursor-pointer"
             >
-              <span>🧭</span>
-              <span>Planejar passeio (Assistente com Tábua de Marés)</span>
+              <CompassIcon className="w-4 h-4 shrink-0" />
+              <span>Planejar passeio com Tábua de Marés</span>
             </button>
           </div>
         </div>
 
         {/* Estado de Sucesso / Confirmação */}
         {submittedBookingCode ? (
-          <div className="rounded-[2.5rem] bg-white border border-emerald-500/30 p-6 sm:p-10 shadow-xl space-y-8 animate-fadeIn">
-            {/* Bloco de Redirecionamento para InfinitePay se link gerado */}
+          <div className="rounded-[2.5rem] bg-white border border-slate-200 p-6 sm:p-10 shadow-lg space-y-8 animate-fadeIn">
+            {/* Bloco de Redirecionamento para InfinitePay */}
             {activeCheckoutUrl && (
-              <div className="rounded-2xl bg-gradient-to-r from-slate-900 via-sky-950 to-brand-deep p-6 text-white text-center space-y-4 shadow-xl border border-cyan-500/30">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-xs font-bold uppercase tracking-wider">
-                  <span>🔒</span>
-                  <span>Checkout Seguro InfinitePay</span>
-                </div>
+              <div className="rounded-2xl bg-brand-deep p-6 text-white text-center space-y-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">
+                  Checkout Seguro InfinitePay
+                </p>
                 <h3 className="text-xl sm:text-2xl font-extrabold text-white">
                   Redirecionando para o Pagamento...
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-200 max-w-lg mx-auto leading-relaxed">
                   Conclua sua reserva com tranquilidade via <strong>PIX instantâneo com taxa zero</strong> ou <strong>Cartão de Crédito em até 12x</strong> no ambiente criptografado da InfinitePay.
                 </p>
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
                   <a
                     href={activeCheckoutUrl}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-gradient-to-r from-cyan-400 to-teal-400 hover:from-cyan-300 hover:to-teal-300 text-slate-950 font-extrabold text-sm transition shadow-lg hover:scale-105 active:scale-95"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[linear-gradient(135deg,#16c2c0,#1498d5)] hover:brightness-105 text-white font-bold text-sm transition"
                   >
                     <span>Ir para o Checkout da InfinitePay Agora</span>
-                    <span>↗</span>
+                    <ArrowUpRightIcon className="w-4 h-4 shrink-0" />
                   </a>
                 </div>
               </div>
             )}
 
             <div className="text-center max-w-2xl mx-auto space-y-3">
-              <div className="w-20 h-20 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-4xl shadow-inner animate-bounce">
-                ✓
+              <div className="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                <CheckIcon className="w-8 h-8" />
               </div>
-              <span className="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">
                 {paymentSuccessData?.isPaid
-                  ? "✓ Pagamento Confirmado via InfinitePay"
+                  ? "Pagamento Confirmado via InfinitePay"
                   : "Solicitação Registrada com Sucesso"}
-              </span>
+              </p>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-brand-deep">
                 Reserva <span className="text-emerald-600">#{submittedBookingCode}</span>
                 {paymentSuccessData?.isPaid ? " Confirmada!" : ""}
@@ -590,10 +598,10 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-8 py-4 text-base transition shadow-xl hover:scale-105 active:scale-95"
+                className="w-full inline-flex items-center justify-center gap-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-8 py-4 text-base transition"
               >
+                <WhatsAppIcon className="w-5 h-5 shrink-0" />
                 <span>Enviar pelo WhatsApp Oficial</span>
-                <span className="text-xl">💬</span>
               </a>
 
               <Link
@@ -631,8 +639,8 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                     Data Selecionada:
                   </label>
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                    <div className="flex items-center gap-2.5">
-                      <span className="text-2xl">📅</span>
+                    <div className="flex items-center gap-3">
+                      <CalendarIcon className="w-5 h-5 text-brand-sea shrink-0" />
                       <div>
                         <p className="font-bold text-sm text-slate-900 capitalize">
                           {formattedDateDisplay}
@@ -652,15 +660,16 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                             window.dispatchEvent(new CustomEvent("entreasilhas:open-plan-tour-modal"));
                           }
                         }}
-                        className="px-3.5 py-2 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-cyan-800 font-bold text-xs border border-cyan-200 shadow-2xs transition cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-brand-deep font-bold text-xs border border-slate-200 transition cursor-pointer"
                         title="Abrir modal Planejar passeio"
                       >
-                        🧭 Planejar passeio
+                        <CompassIcon className="w-3.5 h-3.5 text-brand-sea" />
+                        <span>Planejar passeio</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => setIsCalendarOpen(!isCalendarOpen)}
-                        className="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs border border-slate-200 shadow-xs transition cursor-pointer"
+                        className="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs border border-slate-200 transition cursor-pointer"
                       >
                         {isCalendarOpen ? "Ocultar Calendário" : "Alterar Data"}
                       </button>
@@ -762,19 +771,16 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                       </p>
                     </div>
 
-                    <label className="flex items-center gap-2.5 cursor-pointer bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-300 px-3.5 py-2.5 rounded-xl hover:border-amber-400 transition select-none">
+                    <label className="flex items-center gap-2.5 cursor-pointer bg-amber-50 border border-amber-300 px-3.5 py-2.5 rounded-xl hover:border-amber-400 transition select-none">
                       <input
                         type="checkbox"
                         checked={includeSunset}
                         onChange={(e) => setIncludeSunset(e.target.checked)}
                         className="w-4 h-4 rounded text-amber-500 focus:ring-amber-400 cursor-pointer"
                       />
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-base">🌅</span>
-                        <span className="text-xs font-bold text-amber-950">
-                          Incluir Pôr do Sol
-                        </span>
-                      </div>
+                      <span className="text-xs font-bold text-amber-950">
+                        Incluir Pôr do Sol
+                      </span>
                     </label>
                   </div>
                   <p className="text-[11px] text-slate-500">
@@ -862,21 +868,18 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                   </div>
                 </div>
 
-                {/* Banner Informativo da Maré da Data (Discreto e Informativo) */}
-                <div className="p-3.5 rounded-2xl bg-cyan-50/80 border border-cyan-200/70 text-xs text-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-xl shrink-0">🧭</span>
-                    <p className="leading-snug">
-                      Maré prevista para <strong>{formattedDateShort}</strong>:{" "}
-                      <strong className="text-brand-deep">{dayTideEval.middayPhase.name}</strong>. Os roteiros ideais para esta data estão com o selo <strong className="text-emerald-700">Recomendado</strong>.
-                    </p>
-                  </div>
-                  <span className="shrink-0 self-start sm:self-auto px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-100 text-cyan-900 border border-cyan-300">
+                {/* Informação objetiva da maré da data */}
+                <div className="border-l-2 border-brand-sea pl-3.5 py-1 text-xs text-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <p className="leading-snug">
+                    Maré prevista para <strong>{formattedDateShort}</strong>:{" "}
+                    <strong className="text-brand-deep">{dayTideEval.middayPhase.name}</strong>. Roteiros indicados na data estão marcados como <strong className="text-emerald-700">Recomendado</strong>.
+                  </p>
+                  <span className="shrink-0 text-[11px] font-semibold text-slate-500">
                     Madre de Deus • BTS
                   </span>
                 </div>
 
-                {/* Seletores de Roteiro (Design Arejado, Amplo e Sem Amontoados) */}
+                {/* Seletores de Roteiro */}
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
                   {routesList.map((route) => {
                     const isSelected = route.id === selectedRouteId;
@@ -896,55 +899,41 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                         className={[
                           "p-4 sm:p-5 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between space-y-3.5",
                           isSelected
-                            ? "bg-cyan-50/80 border-cyan-500 ring-2 ring-cyan-400/30 shadow-md"
-                            : "bg-white border-slate-200/90 hover:border-cyan-300 hover:bg-slate-50/70 shadow-xs"
+                            ? "bg-cyan-50/70 border-brand-sea ring-1 ring-brand-sea"
+                            : "bg-white border-slate-200 hover:border-slate-300"
                         ].join(" ")}
                       >
                         <div className="relative z-10 space-y-3 w-full">
-                          {/* 1. Barra Superior do Card: Badge do Roteiro à Esquerda + Status da Maré à Direita */}
-                          <div className="flex items-center justify-between gap-2 border-b border-slate-200/60 pb-2.5">
-                            <div className="flex items-center gap-2">
-                              {route.badge ? (
-                                <span className="px-2.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-cyan-100 text-cyan-800 border border-cyan-200">
-                                  {route.badge}
-                                </span>
-                              ) : (
-                                <span className="px-2.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200">
-                                  Roteiro Exclusivo
-                                </span>
-                              )}
-                              <span className="text-[11px] text-slate-400 font-medium hidden sm:inline">⏱️ 7h de passeio</span>
-                            </div>
+                          <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                            <span className="text-[11px] font-semibold text-slate-500">
+                              {route.badge || "Roteiro Exclusivo"} • 7h de passeio
+                            </span>
 
-                            {/* Badge de Maré */}
                             {isFavorable ? (
                               <span
-                                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-2xs shrink-0"
+                                className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300 shrink-0"
                                 title={`Maré favorável: ${route.bestTidesLabel}`}
                               >
-                                <span>✨</span>
-                                <span>Recomendado</span>
+                                Recomendado
                               </span>
                             ) : (
                               <span
-                                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200 shadow-2xs shrink-0"
+                                className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 shrink-0"
                                 title={`Melhor com: ${route.bestTidesLabel}`}
                               >
-                                <span>🌊</span>
-                                <span>{route.bestTidesLabel ? `Melhor com ${route.bestTidesLabel}` : "Opção Alternativa"}</span>
+                                {route.bestTidesLabel ? `Melhor: ${route.bestTidesLabel.split("•")[0].trim()}` : "Alternativa"}
                               </span>
                             )}
                           </div>
 
-                          {/* 2. Linha Principal: Miniatura + Título e Descrição com 100% da largura horizontal disponível */}
                           <div className="flex items-start gap-3.5 sm:gap-4">
-                            <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shrink-0 bg-slate-100 border border-slate-200 shadow-2xs mt-0.5">
+                            <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 bg-slate-100 border border-slate-200 mt-0.5">
                               <Image
                                 src={route.image}
                                 alt={route.name}
                                 fill
                                 sizes="80px"
-                                className="object-cover transition duration-300 group-hover:scale-105"
+                                className="object-cover"
                               />
                             </div>
 
@@ -953,51 +942,45 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                                 className={[
                                   "font-extrabold text-base sm:text-lg leading-tight tracking-tight",
                                   isSelected
-                                    ? "text-brand-deep font-black"
-                                    : "text-slate-900 group-hover:text-cyan-700"
+                                    ? "text-brand-deep"
+                                    : "text-slate-900"
                                 ].join(" ")}
                               >
                                 {route.name}
                               </h3>
-                              <p className="text-xs sm:text-sm text-slate-500 leading-relaxed mt-1 line-clamp-2">
+                              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mt-1 line-clamp-2">
                                 {route.shortDescription}
                               </p>
                             </div>
                           </div>
 
-                          {/* Aviso específico de maré ou parada para o roteiro */}
                           {tideStatus.specificNotice && (
-                            <div className="p-2.5 rounded-xl bg-cyan-50/70 border border-cyan-200/60 text-[11px] text-cyan-950 font-medium leading-relaxed">
-                              💡 {tideStatus.specificNotice}
-                            </div>
+                            <p className="text-[11px] text-brand-deep font-medium leading-relaxed border-l-2 border-brand-sea pl-2.5">
+                              {tideStatus.specificNotice}
+                            </p>
                           )}
 
-                          {/* 3. Paradas em lista organizada sem amontoados */}
                           {route.stops && route.stops.length > 0 && (
-                            <div className="pt-2 border-t border-slate-200/70">
-                              <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block mb-1.5">
+                            <div className="pt-2 border-t border-slate-100">
+                              <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block mb-1">
                                 Paradas Programadas:
                               </span>
-                              <div className="space-y-1.5">
+                              <ul className="space-y-1 text-xs text-slate-700">
                                 {route.stops.map((stop, sIdx) => (
-                                  <div
-                                    key={sIdx}
-                                    className="flex items-start gap-2 text-xs text-slate-700 bg-slate-50/90 px-2.5 py-1.5 rounded-lg border border-slate-200/60 leading-snug"
-                                  >
-                                    <span className="text-cyan-600 font-bold shrink-0 mt-0.5">•</span>
+                                  <li key={sIdx} className="flex items-start gap-2 leading-snug">
+                                    <span className="text-brand-sea font-bold shrink-0">•</span>
                                     <span>{stop}</span>
-                                  </div>
+                                  </li>
                                 ))}
-                              </div>
+                              </ul>
                             </div>
                           )}
 
-                          {/* 4. Rodapé do Card */}
-                          <div className="pt-2.5 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
                             <span className="text-slate-500 text-[11px]">
                               Melhor maré: <strong className="text-slate-700">{route.bestTidesLabel}</strong>
                             </span>
-                            <span className={isSelected ? "text-cyan-600 font-bold" : "text-slate-400 font-semibold"}>
+                            <span className={isSelected ? "text-brand-sea font-bold" : "text-slate-400 font-semibold"}>
                               {isSelected ? "● Selecionado" : "○ Escolher"}
                             </span>
                           </div>
@@ -1008,8 +991,8 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                 </div>
 
                 {/* Box de Detalhamento do Roteiro Ativo */}
-                <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-5 sm:p-6 space-y-5">
-                  <div className="relative aspect-[21/9] sm:aspect-[24/9] rounded-xl overflow-hidden shadow-xs">
+                <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6 space-y-5">
+                  <div className="relative aspect-[21/9] sm:aspect-[24/9] rounded-xl overflow-hidden">
                     <Image
                       src={currentRoute.image}
                       alt={currentRoute.name}
@@ -1029,54 +1012,52 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                       </div>
                       <span
                         className={[
-                          "px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase shrink-0",
+                          "px-2.5 py-1 rounded-full text-[10px] font-bold uppercase shrink-0",
                           currentRouteTideStatus.isFavorable
-                            ? "bg-emerald-500/80 text-white"
-                            : "bg-amber-500/80 text-white"
+                            ? "bg-emerald-600 text-white"
+                            : "bg-amber-600 text-white"
                         ].join(" ")}
                       >
-                        {currentRouteTideStatus.isFavorable ? "✓ Maré Favorável" : "⚠️ Maré Desfavorável"}
+                        {currentRouteTideStatus.isFavorable ? "Maré Favorável" : "Maré Desfavorável"}
                       </span>
                     </div>
                   </div>
 
-                  {/* Callout de Condição da Maré para o Roteiro Ativo */}
+                  {/* Condição da Maré para o Roteiro Ativo */}
                   <div
                     className={[
                       "p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs",
                       currentRouteTideStatus.isFavorable
-                        ? "bg-emerald-50/80 border-emerald-200 text-emerald-950"
-                        : "bg-amber-50/80 border-amber-200 text-amber-950"
+                        ? "bg-emerald-50 border-emerald-200 text-emerald-950"
+                        : "bg-amber-50 border-amber-200 text-amber-950"
                     ].join(" ")}
                   >
                     <div>
-                      <p className="font-bold flex items-center gap-1.5">
-                        <span>{currentRouteTideStatus.isFavorable ? "✓" : "⚠️"}</span>
-                        <span>Condição de Maré para este Roteiro na Data:</span>
-                        <strong className="underline decoration-current">
+                      <p className="font-bold">
+                        Condição de Maré na Data:{" "}
+                        <span className="underline decoration-current">
                           {currentRouteTideStatus.currentTide.name}
-                        </strong>
+                        </span>
                       </p>
                       <p className="text-[11px] opacity-85 mt-0.5">
                         {currentRouteTideStatus.explanation}
                       </p>
                     </div>
 
-                    <div className="shrink-0 text-right">
+                    <div className="shrink-0 sm:text-right">
                       <span className="text-[10px] uppercase font-bold tracking-wider opacity-70 block">
                         Melhores Condições:
                       </span>
-                      <span className="text-[11px] font-extrabold">
+                      <span className="text-[11px] font-bold">
                         {currentRoute.bestTidesLabel}
                       </span>
                     </div>
                   </div>
 
-                  {/* Observação náutica específica adicional no detalhamento do roteiro ativo */}
                   {currentRouteTideStatus.specificNotice && (
-                    <div className="p-3 rounded-xl bg-cyan-50 border border-cyan-200/80 text-cyan-950 text-xs font-medium leading-relaxed">
+                    <p className="border-l-2 border-brand-sea pl-3 text-brand-deep text-xs font-medium leading-relaxed">
                       {currentRouteTideStatus.specificNotice}
-                    </div>
+                    </p>
                   )}
 
                   <div>
@@ -1088,24 +1069,22 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                     </p>
                   </div>
 
-                  {/* Paradas Programadas Estruturadas */}
                   {currentRoute.stops && currentRoute.stops.length > 0 && (
                     <div>
-                      <h5 className="font-bold text-xs uppercase tracking-wider text-slate-500 mb-2.5">
+                      <h5 className="font-bold text-xs uppercase tracking-wider text-slate-500 mb-2">
                         Paradas Principais:
                       </h5>
-                      <div className="grid sm:grid-cols-2 gap-2 text-xs sm:text-sm text-slate-700">
+                      <ul className="grid sm:grid-cols-2 gap-2 text-xs sm:text-sm text-slate-700">
                         {currentRoute.stops.map((stop, idx) => (
-                          <div key={idx} className="flex items-start gap-2 p-2 rounded-xl bg-white border border-slate-200/70">
-                            <span className="text-cyan-600 font-bold shrink-0 mt-0.5">•</span>
+                          <li key={idx} className="flex items-start gap-2">
+                            <span className="text-brand-sea font-bold shrink-0">•</span>
                             <span>{stop}</span>
-                          </div>
+                          </li>
                         ))}
-                      </div>
+                      </ul>
                     </div>
                   )}
 
-                  {/* Itinerário de Paradas */}
                   <div>
                     <h5 className="font-bold text-xs uppercase tracking-wider text-slate-500 mb-2.5">
                       Itinerário e Ordem de Navegação:
@@ -1113,7 +1092,7 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                     <ul className="space-y-2">
                       {currentRoute.itinerary.map((step, idx) => (
                         <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
-                          <span className="w-5 h-5 rounded-full bg-cyan-100 text-cyan-800 font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                          <span className="w-5 h-5 rounded-full bg-cyan-100 text-brand-deep font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
                             {idx + 1}
                           </span>
                           <span>{step}</span>
@@ -1122,7 +1101,6 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                     </ul>
                   </div>
 
-                  {/* Destaques */}
                   <div className="pt-3 border-t border-slate-200">
                     <h5 className="font-bold text-xs uppercase tracking-wider text-slate-500 mb-2">
                       Destaques deste Roteiro:
@@ -1130,7 +1108,7 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                     <div className="grid sm:grid-cols-2 gap-2 text-xs text-slate-600">
                       {currentRoute.highlights.map((h, i) => (
                         <div key={i} className="flex items-center gap-1.5">
-                          <span className="text-cyan-500 font-bold">✓</span>
+                          <CheckIcon className="w-3.5 h-3.5 text-brand-sea shrink-0" />
                           <span>{h}</span>
                         </div>
                       ))}
@@ -1184,14 +1162,11 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                           className="mt-1 w-4 h-4 text-amber-500 focus:ring-amber-400 cursor-pointer"
                         />
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-2">
-                              <span className="text-xl">{option.icon}</span>
-                              <h3 className="font-bold text-sm sm:text-base text-slate-900">
-                                {option.title}
-                              </h3>
-                            </div>
-                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-100 text-amber-900">
+                          <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <h3 className="font-bold text-sm sm:text-base text-slate-900">
+                              {option.title}
+                            </h3>
+                            <span className="text-[11px] font-semibold text-amber-800">
                               {option.tag}
                             </span>
                           </div>
@@ -1270,10 +1245,9 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
 
                         {showCpfTooltip && (
                           <div className="absolute right-0 bottom-full mb-2 w-72 p-3.5 rounded-2xl bg-slate-900 text-white text-xs shadow-2xl z-30 border border-white/20 animate-fadeIn pointer-events-none">
-                            <div className="flex items-center gap-1.5 text-cyan-300 font-bold mb-1">
-                              <span>⚓</span>
-                              <span>Exigência Legal Marítima</span>
-                            </div>
+                            <p className="text-cyan-300 font-bold mb-1">
+                              Exigência Legal Marítima
+                            </p>
                             <p className="leading-relaxed text-slate-200 text-[11px]">
                               O CPF do contratante é obrigatório por exigência da <strong>Capitania dos Portos da Bahia</strong> para emissão do Termo de Afretamento (Charter Náutico) e da lista oficial de passageiros da embarcação.
                             </p>
@@ -1391,14 +1365,11 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                           className="mt-1 w-4 h-4 text-cyan-600 focus:ring-cyan-400 cursor-pointer"
                         />
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-2">
-                              <span className="text-xl">{method.icon}</span>
-                              <h3 className="font-bold text-sm sm:text-base text-slate-900">
-                                {method.title}
-                              </h3>
-                            </div>
-                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-cyan-100 text-cyan-900">
+                          <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <h3 className="font-bold text-sm sm:text-base text-slate-900">
+                              {method.title}
+                            </h3>
+                            <span className="text-[11px] font-semibold text-brand-sea">
                               {method.badge}
                             </span>
                           </div>
@@ -1409,7 +1380,7 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                           <div className="mt-2.5 space-y-1">
                             {method.details.map((item, idx) => (
                               <p key={idx} className="text-[11px] text-slate-500 flex items-center gap-1.5">
-                                <span className="text-cyan-500 font-bold">•</span>
+                                <span className="text-brand-sea font-bold">•</span>
                                 <span>{item}</span>
                               </p>
                             ))}
@@ -1421,10 +1392,10 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                 </div>
 
                 {/* Termo de Garantia Climática */}
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
+                <div className="border-l-2 border-brand-deep pl-3.5 py-1 text-xs text-slate-600 space-y-1">
                   <div className="flex items-center gap-1.5 font-bold text-brand-deep">
-                    <span>🛡️</span>
-                    <span>Garantia Climática & Reagendamento:</span>
+                    <ShieldIcon className="w-4 h-4 text-brand-sea shrink-0" />
+                    <span>Garantia Climática & Reagendamento</span>
                   </div>
                   <p className="leading-relaxed">
                     Sua segurança é nossa prioridade. Em caso de condições climáticas adversas determinadas pela Capitania dos Portos que impeçam a navegação segura, o passeio é reagendado sem qualquer custo ou penalidade.
@@ -1435,7 +1406,7 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
               {/* Mensagem de Erro de Validação */}
               {validationError && (
                 <div className="p-4 rounded-2xl bg-rose-50 border border-rose-300 text-rose-800 text-sm font-semibold flex items-center gap-2 animate-fadeIn">
-                  <span>⚠️</span>
+                  <AlertTriangleIcon className="w-4 h-4 shrink-0" />
                   <span>{validationError}</span>
                 </div>
               )}
@@ -1444,12 +1415,9 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
             {/* Coluna da Direita: Card Resumo Sticky */}
             <div className="lg:sticky lg:top-28 h-fit space-y-6">
               <div className="rounded-3xl bg-white border border-slate-200/90 p-5 sm:p-7 shadow-lg space-y-5">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                <div className="border-b border-slate-100 pb-3">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                     Resumo do Agendamento
-                  </span>
-                  <span className="text-xs font-bold text-cyan-600 bg-cyan-50 px-2.5 py-1 rounded-full border border-cyan-200">
-                    Ao Vivo
                   </span>
                 </div>
 
@@ -1480,7 +1448,7 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-slate-500">Pôr do Sol:</span>
-                    <strong className={includeSunset ? "text-amber-600 font-bold" : "text-slate-600"}>
+                    <strong className={includeSunset ? "text-amber-700 font-bold" : "text-slate-600"}>
                       {includeSunset ? "Incluso (+1h30)" : "Não incluso"}
                     </strong>
                   </div>
@@ -1497,9 +1465,8 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                   <span className="text-[11px] font-semibold uppercase text-slate-400">
                     Almoço / Gastronomia:
                   </span>
-                  <p className="font-bold text-slate-900 mt-0.5 flex items-center gap-1.5">
-                    <span>{selectedLunchObj?.icon}</span>
-                    <span>{selectedLunchObj?.title}</span>
+                  <p className="font-bold text-slate-900 mt-0.5">
+                    {selectedLunchObj?.title}
                   </p>
                 </div>
 
@@ -1510,8 +1477,8 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                   </span>
                   <div className="grid grid-cols-2 gap-1.5 text-[11px] text-slate-600">
                     {INCLUDED_AMENITIES.map((item, i) => (
-                      <div key={i} className="flex items-center gap-1 truncate">
-                        <span>{item.icon}</span>
+                      <div key={i} className="flex items-center gap-1.5 truncate">
+                        <CheckIcon className="w-3.5 h-3.5 text-brand-sea shrink-0" />
                         <span className="truncate">{item.title}</span>
                       </div>
                     ))}
@@ -1522,7 +1489,7 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-500 via-teal-500 to-sky-600 hover:from-cyan-400 hover:to-sky-500 text-white font-extrabold px-6 py-4 text-base transition shadow-xl hover:scale-[1.02] active:scale-95 disabled:opacity-50 cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[linear-gradient(135deg,#16c2c0,#1498d5)] hover:brightness-105 text-white font-extrabold px-6 py-4 text-base transition shadow-md disabled:opacity-50 cursor-pointer"
                 >
                   {isSubmitting ? (
                     <>
@@ -1535,13 +1502,13 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                     </>
                   ) : paymentMethod === "whatsapp" ? (
                     <>
+                      <WhatsAppIcon className="w-5 h-5 shrink-0" />
                       <span>Confirmar e Enviar para WhatsApp</span>
-                      <span>💬</span>
                     </>
                   ) : (
                     <>
+                      <LockIcon className="w-4 h-4 shrink-0" />
                       <span>Pagar Sinal via InfinitePay (Pix / Cartão)</span>
-                      <span>🔒</span>
                     </>
                   )}
                 </button>

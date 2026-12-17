@@ -3,6 +3,13 @@
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import {
+  AlertTriangleIcon,
+  EyeIcon,
+  EyeOffIcon,
+  LockIcon,
+  ShieldIcon
+} from "@/components/ui/icons";
 
 interface AdminLoginProps {
   onSuccess: (username: string) => void;
@@ -175,13 +182,11 @@ export function AdminLogin({
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-brand-deep via-slate-900 to-brand-deep text-white">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-[#071a33] text-white">
       <div className="w-full max-w-md">
-        {/* Card do Formulário de Acesso */}
         <div className="rounded-3xl border border-white/15 bg-white/10 p-8 shadow-2xl backdrop-blur-xl">
-          {/* Topo com Logo e Identificação */}
           <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/10 border border-white/20 p-2 mb-4 shadow-inner">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/10 border border-white/20 p-2 mb-4">
               <Image
                 src="/images/logoeai.png"
                 alt="Entre as Ilhas"
@@ -196,28 +201,24 @@ export function AdminLogin({
             <p className="mt-1 text-sm text-cyan-200/80">
               {subtitle}
             </p>
-            <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-[11px] font-semibold text-cyan-300">
-              <span>{step === "credentials" ? "🔒" : "🔐"}</span>
-              <span>{step === "credentials" ? badgeText : "Duplo Fator de Autenticação Ativo"}</span>
-            </div>
+            <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-cyan-300">
+              {step === "credentials" ? badgeText : "Duplo Fator de Autenticação"}
+            </p>
           </div>
 
-          {/* Alertas */}
           {errorMessage && (
-            <div className="mb-6 rounded-2xl border border-rose-500/30 bg-rose-500/20 p-3.5 text-xs text-rose-200 flex items-start gap-2.5 animate-shake">
-              <span className="text-base leading-none">⚠️</span>
+            <div className="mb-6 rounded-2xl border border-rose-500/30 bg-rose-500/20 p-3.5 text-xs text-rose-100 flex items-start gap-2.5">
+              <AlertTriangleIcon className="w-4 h-4 shrink-0 mt-0.5 text-rose-300" />
               <p className="flex-1 font-medium">{errorMessage}</p>
             </div>
           )}
 
           {infoMessage && (
-            <div className="mb-6 rounded-2xl border border-cyan-400/30 bg-cyan-500/15 p-3.5 text-xs text-cyan-200 flex items-start gap-2.5 animate-fadeIn">
-              <span className="text-base leading-none">ℹ️</span>
+            <div className="mb-6 rounded-2xl border border-cyan-400/30 bg-cyan-500/15 p-3.5 text-xs text-cyan-100 flex items-start gap-2.5 animate-fadeIn">
               <p className="flex-1 font-medium">{infoMessage}</p>
             </div>
           )}
 
-          {/* ETAPA 1: USUÁRIO E SENHA */}
           {step === "credentials" ? (
             <form onSubmit={handleCredentialsSubmit} className="space-y-5">
               <div>
@@ -227,21 +228,16 @@ export function AdminLogin({
                 >
                   Usuário de Administrador
                 </label>
-                <div className="relative">
-                  <input
-                    id="admin-username"
-                    type="text"
-                    autoComplete="username"
-                    required
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="Ex: admin"
-                    className="w-full rounded-2xl border border-white/20 bg-black/25 px-4 py-3 text-sm text-white placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/30 transition"
-                  />
-                  <span className="absolute right-4 top-3.5 text-slate-400 text-sm">
-                    👤
-                  </span>
-                </div>
+                <input
+                  id="admin-username"
+                  type="text"
+                  autoComplete="username"
+                  required
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Ex: admin"
+                  className="w-full rounded-2xl border border-white/20 bg-black/25 px-4 py-3 text-sm text-white placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/30 transition"
+                />
               </div>
 
               <div>
@@ -265,10 +261,11 @@ export function AdminLogin({
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-3 text-xs text-slate-400 hover:text-white p-1 transition"
+                    className="absolute right-3 top-2.5 text-slate-300 hover:text-white p-1.5 transition"
                     aria-label={showPassword ? "Ocultar senha" : "Exibir senha"}
+                    title={showPassword ? "Ocultar senha" : "Exibir senha"}
                   >
-                    {showPassword ? "👁️" : "🙈"}
+                    {showPassword ? <EyeOffIcon className="w-4 h-4" /> : <EyeIcon className="w-4 h-4" />}
                   </button>
                 </div>
               </div>
@@ -276,38 +273,33 @@ export function AdminLogin({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-500 via-teal-400 to-cyan-500 hover:from-cyan-400 hover:to-teal-300 disabled:opacity-50 text-slate-950 font-bold py-3.5 px-6 text-sm shadow-xl transition hover:scale-[1.02] active:scale-[0.99] mt-2 cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#16c2c0,#1498d5)] hover:brightness-105 disabled:opacity-50 text-white font-bold py-3.5 px-6 text-sm transition mt-2 cursor-pointer"
               >
                 {isLoading ? (
                   <>
-                    <span className="w-4 h-4 border-2 border-slate-950/30 border-t-slate-950 rounded-full animate-spin" />
+                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                     <span>Verificando credenciais...</span>
                   </>
                 ) : (
-                  <>
-                    <span>Continuar</span>
-                    <span>➔</span>
-                  </>
+                  <span>Continuar</span>
                 )}
               </button>
             </form>
           ) : (
-            /* ETAPA 2: VERIFICAÇÃO EM DUAS ETAPAS (2FA) */
             <form onSubmit={handleOtpSubmit} className="space-y-5">
               <div className="text-center space-y-2">
-                <span className="text-3xl block">📨</span>
                 <h3 className="text-base font-bold text-white">
                   Código de Verificação (2FA)
                 </h3>
                 <p className="text-xs text-slate-300 leading-relaxed">
-                  Digite o código numérico de 6 dígitos que enviamos para o seu email de segurança:
+                  Digite o código numérico de 6 dígitos enviado para o seu e-mail de segurança:
                 </p>
-                <div className="inline-block px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-mono font-bold">
+                <p className="text-cyan-300 text-xs font-mono font-bold">
                   {maskedEmail}
-                </div>
+                </p>
 
-                <div className="p-2.5 rounded-xl bg-teal-500/10 border border-teal-400/30 text-[11px] text-teal-200 text-left flex items-start gap-2">
-                  <span className="text-base shrink-0">🛡️</span>
+                <div className="p-2.5 rounded-xl bg-white/5 border border-white/15 text-[11px] text-slate-200 text-left flex items-start gap-2">
+                  <ShieldIcon className="w-4 h-4 text-cyan-300 shrink-0 mt-0.5" />
                   <span>
                     <strong>Novo dispositivo/navegador:</strong> ao confirmar o código, este aparelho será lembrado por <strong>90 dias</strong> sem pedir 2FA novamente.
                   </span>
@@ -335,17 +327,17 @@ export function AdminLogin({
               <button
                 type="submit"
                 disabled={isLoading || !otpCode.trim()}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-500 via-teal-400 to-cyan-500 hover:from-cyan-400 hover:to-teal-300 disabled:opacity-50 text-slate-950 font-bold py-3.5 px-6 text-sm shadow-xl transition hover:scale-[1.02] active:scale-[0.99] cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#16c2c0,#1498d5)] hover:brightness-105 disabled:opacity-50 text-white font-bold py-3.5 px-6 text-sm transition cursor-pointer"
               >
                 {isLoading ? (
                   <>
-                    <span className="w-4 h-4 border-2 border-slate-950/30 border-t-slate-950 rounded-full animate-spin" />
+                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                     <span>Autenticando sessão...</span>
                   </>
                 ) : (
                   <>
+                    <LockIcon className="w-4 h-4 shrink-0" />
                     <span>Confirmar Código & Entrar</span>
-                    <span>🔓</span>
                   </>
                 )}
               </button>

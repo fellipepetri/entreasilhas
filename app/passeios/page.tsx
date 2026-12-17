@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { SectionShell } from "@/components/section-shell";
 import { getSiteContent } from "@/lib/content-store";
 import { tours as defaultTours } from "@/data/tours";
+import { ArrowUpRightIcon, WhatsAppIcon } from "@/components/ui/icons";
 
 export const dynamic = "force-dynamic";
 
@@ -26,43 +27,41 @@ export default async function PasseiosPage() {
         "Descubra nossos passeios privativos e programados pela Baía de Todos-os-Santos. Embarcações seguras com marinheiro e estrutura completa."
       }
     >
-      <div className="grid gap-6 sm:grid-cols-2">
-        {tours.map((tour) => (
+      <div className="divide-y divide-slate-200 border-y border-slate-200">
+        {tours.map((tour, index) => (
           <Link
             key={tour.slug}
             href={`/passeios/${tour.slug}`}
-            className="group rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-7 shadow-soft transition hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between"
+            className="group py-7 sm:py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition hover:bg-slate-50/70 px-2 sm:px-4 -mx-2 sm:-mx-4 rounded-2xl"
           >
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-cyan-50 text-brand-sea border border-cyan-200/60">
-                  Roteiro Privativo
-                </span>
-                <span className="text-slate-400 group-hover:text-brand-sea group-hover:translate-x-0.5 transition font-bold">
-                  ↗
-                </span>
-              </div>
+            <div className="max-w-2xl">
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-sea mb-1.5">
+                Roteiro Privativo • 0{index + 1}
+              </p>
               <h2 className="text-xl sm:text-2xl font-bold text-brand-deep group-hover:text-brand-sea transition">
                 {tour.name}
               </h2>
-              <p className="mt-2.5 text-sm sm:text-base text-slate-600 leading-relaxed">
+              <p className="mt-2 text-sm sm:text-base text-slate-600 leading-relaxed">
                 {tour.summary}
               </p>
             </div>
-            <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs sm:text-sm font-semibold text-brand-sea">
+
+            <div className="inline-flex items-center gap-2 text-sm font-bold text-brand-deep group-hover:text-brand-sea shrink-0">
               <span>Ver detalhes do roteiro</span>
-              <span>Saiba mais →</span>
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 group-hover:border-brand-sea group-hover:bg-brand-sea group-hover:text-white transition">
+                <ArrowUpRightIcon className="w-4 h-4" />
+              </span>
             </div>
           </Link>
         ))}
       </div>
 
-      <div className="mt-12 rounded-3xl bg-gradient-to-r from-brand-deep to-slate-900 p-6 sm:p-8 text-white flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl">
-        <div>
-          <h3 className="text-xl font-bold text-white">
+      <div className="mt-12 rounded-3xl bg-brand-deep p-7 sm:p-10 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        <div className="max-w-xl">
+          <h3 className="text-xl sm:text-2xl font-bold text-white">
             {routes?.ctaTitle || "Deseja um roteiro sob medida?"}
           </h3>
-          <p className="text-sm text-slate-300 mt-1">
+          <p className="text-sm sm:text-base text-slate-200 mt-1.5 leading-relaxed">
             {routes?.ctaDescription ||
               "Personalizamos saídas para aniversários, ensaios fotográficos e passeios em família."}
           </p>
@@ -71,10 +70,10 @@ export default async function PasseiosPage() {
           href={`https://wa.me/${whatsappNumber}?text=Ol%C3%A1!%20Gostaria%20de%20um%20or%C3%A7amento%20personalizado%20para%20passeio%20de%20lancha.`}
           target="_blank"
           rel="noopener noreferrer"
-          className="shrink-0 w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 text-slate-950 font-bold px-7 py-3.5 text-sm transition shadow-lg hover:scale-105"
+          className="shrink-0 w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-7 py-3.5 text-sm transition"
         >
+          <WhatsAppIcon className="w-4 h-4 shrink-0" />
           <span>{routes?.ctaButtonText || "Solicitar no WhatsApp"}</span>
-          <span>💬</span>
         </a>
       </div>
     </SectionShell>

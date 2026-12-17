@@ -105,13 +105,16 @@ export function SiteFooter() {
                 </p>
                 <div className="mt-5 flex flex-col overflow-hidden rounded-[1.6rem] border border-white/18 bg-white/10 sm:flex-row sm:items-center sm:rounded-full">
                   <input
+                    id="newsletter-email"
                     type="email"
+                    aria-label="Seu melhor e-mail para receber novidades"
                     placeholder={footer?.newsletterPlaceholder || "Seu melhor e-mail"}
                     className="w-full bg-transparent px-5 py-4 text-sm text-white placeholder:text-white focus:outline-none"
                   />
                   <button
                     type="button"
-                    className="mx-2 mb-2 rounded-full bg-[linear-gradient(135deg,#16c2c0,#1498d5)] px-5 py-3 text-sm font-semibold text-white sm:mb-0"
+                    aria-label="Cadastrar e-mail para novidades"
+                    className="mx-2 mb-2 rounded-full bg-[linear-gradient(135deg,#16c2c0,#1498d5)] px-5 py-3 text-sm font-semibold text-white sm:mb-0 cursor-pointer hover:brightness-105 transition"
                   >
                     {footer?.newsletterButton || "Enviar"}
                   </button>

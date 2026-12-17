@@ -2,6 +2,16 @@
 
 import { useState, useMemo } from "react";
 import type { BookingItem, PaymentStatus, BookingStatus } from "@/lib/booking-types";
+import {
+  AnchorIcon,
+  ArrowUpRightIcon,
+  ClockIcon,
+  CloseIcon,
+  MapPinIcon,
+  SearchIcon,
+  UsersIcon,
+  WhatsAppIcon
+} from "@/components/ui/icons";
 
 interface AgendaListViewProps {
   bookings: BookingItem[];
@@ -136,7 +146,7 @@ export function AgendaListView({
 
     if (isRealized) {
       return {
-        label: "✓ Realizado",
+        label: "Realizado",
         color: "bg-blue-500/20 text-blue-300 border-blue-500/30"
       };
     }
@@ -144,17 +154,17 @@ export function AgendaListView({
     switch (bk.financial.paymentStatus) {
       case "pago_total":
         return {
-          label: "✅ 100% Pago",
+          label: "100% Pago",
           color: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
         };
       case "pago_parcial":
         return {
-          label: "🪙 50% Pago (Sinal)",
+          label: "50% Pago (Sinal)",
           color: "bg-amber-500/20 text-amber-300 border-amber-500/30"
         };
       case "pendente":
         return {
-          label: "⏳ Falta Pagar",
+          label: "Falta Pagar",
           color: "bg-rose-500/20 text-rose-300 border-rose-500/30"
         };
       default:
@@ -168,7 +178,7 @@ export function AgendaListView({
   return (
     <div className="space-y-5">
       {/* Barra de Filtros e Busca */}
-      <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-4 sm:p-5 backdrop-blur-xl shadow-xl flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
+      <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-4 sm:p-5 flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
         {/* Campo de Busca */}
         <div className="relative flex-1 max-w-md">
           <input
@@ -176,16 +186,17 @@ export function AgendaListView({
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Buscar por cliente, telefone, CPF, código ou embarcação..."
-            className="w-full rounded-xl border border-white/15 bg-white/5 py-2.5 pl-10 pr-4 text-xs sm:text-sm text-white placeholder-slate-400 focus:border-cyan-400 focus:bg-white/10 focus:outline-none"
+            className="w-full rounded-xl border border-white/15 bg-white/5 py-2.5 pl-10 pr-9 text-xs sm:text-sm text-white placeholder-slate-400 focus:border-cyan-400 focus:bg-white/10 focus:outline-none"
           />
-          <span className="absolute left-3.5 top-2.5 text-slate-400 text-sm">🔍</span>
+          <SearchIcon className="h-4 w-4 absolute left-3.5 top-3 text-slate-400 pointer-events-none" />
           {searchTerm && (
             <button
               type="button"
               onClick={() => setSearchTerm("")}
-              className="absolute right-3 top-2.5 text-xs text-slate-400 hover:text-white"
+              aria-label="Limpar busca"
+              className="absolute right-3 top-3 text-slate-400 hover:text-white cursor-pointer"
             >
-              ✕
+              <CloseIcon className="h-4 w-4" />
             </button>
           )}
         </div>
@@ -224,7 +235,7 @@ export function AgendaListView({
       {/* Lista de Reservas / Cartões Informativos */}
       {sortedBookings.length === 0 ? (
         <div className="rounded-3xl border border-white/10 bg-slate-900/40 p-12 text-center text-slate-400">
-          <span className="text-4xl block mb-2">🏖️</span>
+          <AnchorIcon className="h-8 w-8 mx-auto mb-3 text-slate-500" />
           <p className="text-base font-semibold text-white">Nenhuma reserva encontrada</p>
           <p className="text-xs text-slate-400 mt-1">
             Tente ajustar os filtros de busca ou adicione uma nova reserva.
@@ -286,11 +297,20 @@ export function AgendaListView({
                       </p>
 
                       <div className="flex flex-wrap items-center gap-3 mt-1.5 text-xs text-slate-400">
-                        <span>👥 {bk.guests.adults} ad. {bk.guests.children > 0 ? `+ ${bk.guests.children} cr.` : ""}</span>
+                        <span className="inline-flex items-center gap-1">
+                          <UsersIcon className="h-3.5 w-3.5 text-slate-500" />
+                          {bk.guests.adults} ad. {bk.guests.children > 0 ? `+ ${bk.guests.children} cr.` : ""}
+                        </span>
                         <span>•</span>
-                        <span>⏰ {bk.time}</span>
+                        <span className="inline-flex items-center gap-1">
+                          <ClockIcon className="h-3.5 w-3.5 text-slate-500" />
+                          {bk.time}
+                        </span>
                         <span>•</span>
-                        <span>📍 {bk.boardingLocation.split("—")[0].trim()}</span>
+                        <span className="inline-flex items-center gap-1">
+                          <MapPinIcon className="h-3.5 w-3.5 text-slate-500" />
+                          {bk.boardingLocation.split("—")[0].trim()}
+                        </span>
                       </div>
                     </div>
                   </button>
@@ -336,10 +356,11 @@ export function AgendaListView({
                       <button
                         type="button"
                         onClick={() => onSelectBooking(bk)}
-                        className="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-white/10 hover:bg-cyan-500 hover:text-slate-950 text-xs font-bold text-white transition cursor-pointer shadow-sm"
+                        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-cyan-500 hover:text-slate-950 text-xs font-bold text-white transition cursor-pointer shadow-sm"
                         title="Ver ficha completa do cliente"
                       >
-                        Ver Detalhes ↗
+                        <span>Ver Detalhes</span>
+                        <ArrowUpRightIcon className="h-3.5 w-3.5" />
                       </button>
 
                       {/* WhatsApp Direto */}
@@ -351,8 +372,9 @@ export function AgendaListView({
                         rel="noopener noreferrer"
                         className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500 hover:text-white transition cursor-pointer shadow-sm"
                         title="Conversar com o cliente no WhatsApp"
+                        aria-label="Conversar com o cliente no WhatsApp"
                       >
-                        💬
+                        <WhatsAppIcon className="h-4 w-4" />
                       </a>
                     </div>
                   </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { CheckIcon } from "@/components/ui/icons";
 import type { SiteContent, SiteFeatures } from "@/lib/content-types";
 import { defaultSiteContent, defaultSiteFeatures } from "@/data/default-content";
 import { AdminLogin } from "@/components/admin/admin-login";
@@ -19,18 +20,18 @@ import { TabFooter } from "@/components/admin/tab-footer";
 import { TabSettings } from "@/components/admin/tab-settings";
 
 const TABS = [
-  { id: "overview", label: "Visão Geral", icon: "📊" },
-  { id: "hero", label: "Slide do Hero", icon: "🌅" },
-  { id: "about", label: "Sobre a Agência", icon: "ℹ️" },
-  { id: "routes", label: "Roteiros & Passeios", icon: "⛵" },
-  { id: "360", label: "Experiência 360°", icon: "🌐" },
-  { id: "gallery", label: "Galeria de Fotos", icon: "🖼️" },
-  { id: "testimonials", label: "Avaliações", icon: "⭐" },
-  { id: "instagram", label: "Feed Instagram", icon: "📸" },
-  { id: "cta", label: "Chamada Final (CTA)", icon: "📣" },
-  { id: "contact", label: "Contato & Canais", icon: "📞" },
-  { id: "footer", label: "Rodapé do Site", icon: "⚓" },
-  { id: "settings", label: "Configurações", icon: "⚙️" }
+  { id: "overview", label: "Visão Geral", icon: "" },
+  { id: "hero", label: "Slide do Hero", icon: "" },
+  { id: "about", label: "Sobre a Agência", icon: "" },
+  { id: "routes", label: "Roteiros & Passeios", icon: "" },
+  { id: "360", label: "Experiência 360°", icon: "" },
+  { id: "gallery", label: "Galeria de Fotos", icon: "" },
+  { id: "testimonials", label: "Avaliações", icon: "" },
+  { id: "instagram", label: "Feed Instagram", icon: "" },
+  { id: "cta", label: "Chamada Final (CTA)", icon: "" },
+  { id: "contact", label: "Contato & Canais", icon: "" },
+  { id: "footer", label: "Rodapé do Site", icon: "" },
+  { id: "settings", label: "Configurações", icon: "" }
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
@@ -130,7 +131,7 @@ export default function AdminPainelPage() {
       setLastSavedAt(
         now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
       );
-      showToast("Alterações salvas com sucesso no site! ✨");
+      showToast("Alterações salvas com sucesso no site!");
     } catch {
       alert("Falha ao salvar alterações. Verifique sua conexão.");
     } finally {
@@ -156,7 +157,7 @@ export default function AdminPainelPage() {
     if (res.ok && data.success) {
       setContent(data.content);
       setHasUnsavedChanges(false);
-      showToast("Conteúdo restaurado para os padrões de fábrica! 🔄");
+      showToast("Conteúdo restaurado para os padrões de fábrica!");
     } else {
       throw new Error("Erro ao restaurar");
     }
@@ -225,8 +226,8 @@ export default function AdminPainelPage() {
     <div className="min-h-screen bg-slate-100 text-slate-900 flex flex-col font-sans">
       {/* Toast Flutuante */}
       {toastMessage && (
-        <div className="fixed bottom-20 sm:bottom-22 right-6 z-50 flex items-center gap-3 rounded-2xl bg-slate-900 border border-emerald-500/40 p-4 text-xs font-semibold text-white shadow-2xl animate-bounce">
-          <span className="text-base text-emerald-400">✓</span>
+        <div className="fixed bottom-20 sm:bottom-22 right-6 z-50 flex items-center gap-3 rounded-2xl bg-slate-900 border border-emerald-500/40 p-4 text-xs font-semibold text-white shadow-2xl">
+          <CheckIcon className="h-4 w-4 text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}

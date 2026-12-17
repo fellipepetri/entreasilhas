@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { HeroSlide } from "@/lib/content-types";
+import { CameraIcon, CloseIcon, FilmIcon, PlusIcon } from "@/components/ui/icons";
 import { ImageUploader } from "./image-uploader";
 
 interface TabHeroProps {
@@ -81,10 +82,10 @@ export function TabHero({ slides, onChange }: TabHeroProps) {
         <button
           type="button"
           onClick={handleAddSlide}
-          className="inline-flex items-center gap-2 rounded-xl bg-brand-deep hover:bg-slate-800 text-white px-4 py-2 text-xs font-bold shadow transition self-start sm:self-auto"
+          className="inline-flex items-center gap-2 rounded-xl bg-brand-deep hover:bg-slate-800 text-white px-4 py-2 text-xs font-bold shadow transition self-start sm:self-auto cursor-pointer"
         >
+          <PlusIcon className="h-3.5 w-3.5" />
           <span>Adicionar Novo Slide</span>
-          <span>➕</span>
         </button>
       </div>
 
@@ -113,7 +114,11 @@ export function TabHero({ slides, onChange }: TabHeroProps) {
                       {idx + 1}
                     </span>
                     <span className="text-xs font-semibold text-slate-800 truncate flex items-center gap-1.5">
-                      <span>{slide.mediaType === "video" ? "🎥" : "📷"}</span>
+                      {slide.mediaType === "video" ? (
+                        <FilmIcon className="h-3.5 w-3.5 text-slate-500 shrink-0" />
+                      ) : (
+                        <CameraIcon className="h-3.5 w-3.5 text-slate-500 shrink-0" />
+                      )}
                       <span className="truncate">{slide.title || `Slide ${idx + 1}`}</span>
                     </span>
                   </div>
@@ -140,10 +145,11 @@ export function TabHero({ slides, onChange }: TabHeroProps) {
                     <button
                       type="button"
                       onClick={() => handleDeleteSlide(idx)}
-                      className="p-1 text-rose-400 hover:text-rose-600 text-xs"
+                      className="p-1 text-rose-400 hover:text-rose-600 cursor-pointer"
+                      aria-label="Excluir slide"
                       title="Excluir slide"
                     >
-                      ✕
+                      <CloseIcon className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>
@@ -179,7 +185,7 @@ export function TabHero({ slides, onChange }: TabHeroProps) {
                       : "border-slate-300 bg-white hover:bg-slate-50 text-slate-700"
                   }`}
                 >
-                  <span>📷</span>
+                  <CameraIcon className="h-3.5 w-3.5" />
                   <span>Foto / Imagem</span>
                 </button>
                 <button
@@ -191,7 +197,7 @@ export function TabHero({ slides, onChange }: TabHeroProps) {
                       : "border-slate-300 bg-white hover:bg-slate-50 text-slate-700"
                   }`}
                 >
-                  <span>🎥</span>
+                  <FilmIcon className="h-3.5 w-3.5" />
                   <span>Vídeo</span>
                 </button>
               </div>

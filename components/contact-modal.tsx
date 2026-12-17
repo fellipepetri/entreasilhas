@@ -151,7 +151,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
       {/* Card do Modal */}
       <div
         ref={cardRef}
-        className="relative z-10 w-full max-w-lg overflow-hidden rounded-[2rem] border border-white/20 bg-gradient-to-b from-slate-900 via-slate-900 to-[#071d3a] p-6 sm:p-8 text-white shadow-[0_25px_70px_rgba(3,14,33,0.85)] transition-all animate-scaleUp"
+        className="relative z-10 w-full max-w-lg overflow-hidden rounded-[2rem] border border-white/20 bg-[#0b1f3b] p-6 sm:p-8 text-white shadow-2xl transition-all animate-scaleUp"
       >
         {/* Botão de Fechar */}
         <button
@@ -325,7 +325,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
                         : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
                     ].join(" ")}
                   >
-                    <span>❓ Dúvida</span>
+                    <span>Dúvida</span>
                   </button>
 
                   <button
@@ -338,7 +338,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
                         : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
                     ].join(" ")}
                   >
-                    <span>💡 Sugestão</span>
+                    <span>Sugestão</span>
                   </button>
                 </div>
               </div>

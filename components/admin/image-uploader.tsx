@@ -2,6 +2,7 @@
 
 import { useState, useRef } from "react";
 import Image from "next/image";
+import { CameraIcon, FilmIcon } from "@/components/ui/icons";
 
 interface ImageUploaderProps {
   label: string;
@@ -61,10 +62,10 @@ export function ImageUploader({
         const origMb = (data.originalSize / (1024 * 1024)).toFixed(1);
         const newMb = (data.size / (1024 * 1024)).toFixed(1);
         setUploadSuccessInfo(
-          `✓ ${videoOnly ? "Vídeo otimizado" : "Mídia convertida"} com sucesso! (${origMb}MB ➔ ${newMb}MB, -${data.reductionPercent}% de peso com resolução original preservada)`
+          `${videoOnly ? "Vídeo otimizado" : "Mídia convertida"} com sucesso! (${origMb}MB → ${newMb}MB, -${data.reductionPercent}% de peso com resolução original preservada)`
         );
       } else {
-        setUploadSuccessInfo("✓ Arquivo enviado e otimizado com sucesso!");
+        setUploadSuccessInfo("Arquivo enviado e otimizado com sucesso!");
       }
     } catch (err: unknown) {
       setUploadError(
@@ -92,23 +93,23 @@ export function ImageUploader({
     if (videoOnly) {
       return (
         <>
+          <FilmIcon className="h-3.5 w-3.5" />
           <span>Subir Vídeo</span>
-          <span>🎬</span>
         </>
       );
     }
     if (acceptVideo) {
       return (
         <>
+          <FilmIcon className="h-3.5 w-3.5" />
           <span>Subir Foto/Vídeo</span>
-          <span>📁</span>
         </>
       );
     }
     return (
       <>
+        <CameraIcon className="h-3.5 w-3.5" />
         <span>Subir Foto</span>
-        <span>📷</span>
       </>
     );
   };

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import type { HotspotInfoContent } from "@/data/experience-360";
+import { CloseIcon } from "@/components/ui/icons";
 
 interface InfoModalProps {
   content: HotspotInfoContent;
@@ -101,17 +102,17 @@ export function InfoModal({ content, onClose }: InfoModalProps) {
           className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/60 hover:bg-black/90 text-white flex items-center justify-center border border-white/20 transition focus:outline-none"
           aria-label="Fechar detalhes"
         >
-          ✕
+          <CloseIcon className="w-4 h-4" />
         </button>
 
         {/* Conteúdo textual */}
         <div
           data-modal-scroll="true"
           data-native-scroll="true"
-          className="flex-1 min-h-0 p-5 sm:p-7 space-y-4 overflow-y-auto overscroll-contain"
+          className="flex-1 min-h-0 p-5 sm:p-7 space-y-5 overflow-y-auto overscroll-contain"
         >
           <div>
-            <span className="text-xs font-semibold tracking-wider uppercase text-cyan-400">
+            <span className="text-xs font-semibold tracking-wider uppercase text-cyan-300">
               {content.category}
             </span>
             <h3 className="text-xl sm:text-2xl font-bold text-white mt-1">
@@ -124,33 +125,33 @@ export function InfoModal({ content, onClose }: InfoModalProps) {
           </p>
 
           {content.curiosity && (
-            <div className="rounded-2xl bg-cyan-950/50 border border-cyan-500/30 p-4">
-              <div className="flex items-center gap-2 text-cyan-300 font-semibold text-xs tracking-wide uppercase mb-1">
-                <span>💡 Curiosidade Local</span>
-              </div>
-              <p className="text-xs sm:text-sm text-cyan-100/90 leading-relaxed">
+            <div className="border-t border-white/10 pt-4">
+              <p className="text-cyan-300 font-semibold text-xs tracking-wide uppercase mb-1">
+                Curiosidade Local
+              </p>
+              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
                 {content.curiosity}
               </p>
             </div>
           )}
 
           {content.history && (
-            <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
-              <div className="flex items-center gap-2 text-emerald-300 font-semibold text-xs tracking-wide uppercase mb-1">
-                <span>🏛️ Memória & História</span>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            <div className="border-t border-white/10 pt-4">
+              <p className="text-emerald-300 font-semibold text-xs tracking-wide uppercase mb-1">
+                Memória & História
+              </p>
+              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
                 {content.history}
               </p>
             </div>
           )}
 
           {content.tips && (
-            <div className="rounded-2xl bg-amber-950/40 border border-amber-500/20 p-4">
-              <div className="flex items-center gap-2 text-amber-300 font-semibold text-xs tracking-wide uppercase mb-1">
-                <span>⚓ Dica Náutica</span>
-              </div>
-              <p className="text-xs sm:text-sm text-amber-100/90 leading-relaxed">
+            <div className="border-t border-white/10 pt-4">
+              <p className="text-amber-300 font-semibold text-xs tracking-wide uppercase mb-1">
+                Dica Náutica
+              </p>
+              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
                 {content.tips}
               </p>
             </div>
@@ -162,7 +163,7 @@ export function InfoModal({ content, onClose }: InfoModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-gradient-to-r from-cyan-500 to-sky-600 text-white font-semibold text-sm hover:from-cyan-400 hover:to-sky-500 transition shadow-lg"
+            className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-[linear-gradient(135deg,#16c2c0,#1498d5)] text-white font-semibold text-sm hover:brightness-105 transition"
           >
             Continuar Explorando 360°
           </button>

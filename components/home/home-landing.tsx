@@ -1052,14 +1052,14 @@ export function HomeLanding({ initialContent }: { initialContent?: SiteContent }
                   {about?.paragraph1 ||
                     "Organizamos experiências náuticas e roteiros costeiros com foco em conforto, clareza logística e visual tropical."}
                 </p>
-                <div className="mt-6 sm:mt-10 grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 sm:gap-4">
+                <div className="mt-6 sm:mt-10 grid grid-cols-3 gap-4 border-t border-slate-200 pt-6">
                   {(about?.stats || defaultAboutStats).map((item) => (
                     <div
                       key={item.label}
-                      className="rounded-2xl sm:rounded-full bg-brand-foam p-3 sm:px-5 sm:py-3 text-brand-deep text-center sm:text-left"
+                      className="text-brand-deep"
                     >
                       <p className="text-xl sm:text-2xl font-bold">{item.value}</p>
-                      <p className="text-xs sm:text-sm text-slate-500">{item.label}</p>
+                      <p className="mt-0.5 text-xs sm:text-sm text-slate-600">{item.label}</p>
                     </div>
                   ))}
                 </div>
@@ -1068,14 +1068,14 @@ export function HomeLanding({ initialContent }: { initialContent?: SiteContent }
 
             <div className="pt-4">
               <p className="text-lg font-semibold text-brand-sea">
-                Mergulhe na magia do mar
+                Baía de Todos-os-Santos
               </p>
               <h2 className="font-display mt-5 text-[clamp(2.5rem,7vw,4.5rem)] font-semibold leading-[1.02] tracking-tight text-brand-deep">
                 {about?.title || "Explorando a beleza entre ondas, ilhas e marés."}
               </h2>
               <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-600 md:mt-8 md:text-xl md:leading-10 whitespace-pre-line">
                 {about?.paragraph2 ||
-                  "A proposta visual segue a mesma lógica da referência: título amplo, foto principal recortada, apoio fotográfico secundário e conteúdo bem respirado logo após a hero."}
+                  "Cada saída combina navegação tranquila, paradas escolhidas conforme a maré do dia e atendimento próximo para grupos, famílias e casais."}
               </p>
               <Link
                 href="/sobre"
@@ -1104,10 +1104,6 @@ export function HomeLanding({ initialContent }: { initialContent?: SiteContent }
             className="absolute inset-0 bg-[linear-gradient(180deg,#ffffff_0%,#9ce5f1_50%,#ffffff_100%)]"
           />
           <div className="relative mx-auto h-[19rem] w-full max-w-7xl px-4 sm:h-[24rem] md:h-[34rem]">
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-0 top-[14%] h-[22%] bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.5),transparent_62%)] blur-3xl"
-            />
             <div
               className="absolute z-10 overflow-hidden"
               style={{ left: "-40vw", right: "-40vw", top: "39%", bottom: "-5rem" }}
@@ -1166,10 +1162,10 @@ export function HomeLanding({ initialContent }: { initialContent?: SiteContent }
           <div className="mx-auto w-full max-w-6xl px-6">
             <div className="mb-12 max-w-3xl">
               <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand-sea">
-                {gallery?.eyebrow || "Adventure Showcase"}
+                {gallery?.eyebrow || "Galeria"}
               </p>
               <h2 className="font-display mt-4 text-[clamp(2.3rem,6vw,3.75rem)] font-semibold tracking-tight text-brand-deep">
-                {gallery?.title || "Galeria com recortes grandes e parallax dentro da moldura."}
+                {gallery?.title || "Cenários e travessias pela Baía de Todos-os-Santos."}
               </h2>
             </div>
 

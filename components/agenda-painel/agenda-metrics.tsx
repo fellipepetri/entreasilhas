@@ -47,103 +47,72 @@ export function AgendaMetrics({
   const formatCurrency = (val: number) =>
     val.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-  const cards = [
+  const metrics = [
     {
       id: "proximos",
       title: "Próximos Passeios",
-      badge: `${upcomingBookings.length} agendados`,
       mainValue: upcomingBookings.length.toString(),
       subValue: `Próximo: ${upcomingBookings[0]?.date ? new Date(upcomingBookings[0].date + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) : "Nenhum"}`,
-      icon: "📅",
-      accentBorder: "hover:border-cyan-400/50",
-      bgGrad: "from-cyan-950/40 to-slate-900/60",
       textColor: "text-cyan-300"
     },
     {
       id: "pago_total",
-      title: "100% Pago (Valor Total)",
-      badge: `${fullyPaidBookings.length} passeios`,
+      title: "100% Pago (Total)",
       mainValue: fullyPaidBookings.length.toString(),
       subValue: formatCurrency(
         fullyPaidBookings.reduce((acc, b) => acc + b.financial.paidAmount, 0)
       ),
-      icon: "✅",
-      accentBorder: "hover:border-emerald-400/50",
-      bgGrad: "from-emerald-950/40 to-slate-900/60",
-      textColor: "text-emerald-400"
+      textColor: "text-emerald-300"
     },
     {
       id: "pago_parcial",
-      title: "50% Pago (Sinal Recebido)",
-      badge: `${partialPaidBookings.length} reservas`,
+      title: "50% Pago (Sinal)",
       mainValue: partialPaidBookings.length.toString(),
       subValue: `Recebido: ${formatCurrency(
         partialPaidBookings.reduce((acc, b) => acc + b.financial.paidAmount, 0)
       )}`,
-      icon: "🪙",
-      accentBorder: "hover:border-amber-400/50",
-      bgGrad: "from-amber-950/40 to-slate-900/60",
-      textColor: "text-amber-400"
+      textColor: "text-amber-300"
     },
     {
       id: "pendente",
-      title: "Falta Pagar (A Receber)",
-      badge: `${pendingBookings.length} pendentes`,
+      title: "A Receber",
       mainValue: formatCurrency(totalPending),
-      subValue: `${pendingBookings.length} reserva(s) sem sinal`,
-      icon: "⏳",
-      accentBorder: "hover:border-rose-400/50",
-      bgGrad: "from-rose-950/40 to-slate-900/60",
-      textColor: "text-rose-400"
+      subValue: `${pendingBookings.length} pendente(s)`,
+      textColor: "text-rose-300"
     },
     {
       id: "realizado",
-      title: "Histórico de Realizados",
-      badge: `${realizedBookings.length} concluídos`,
+      title: "Realizados",
       mainValue: realizedBookings.length.toString(),
-      subValue: `Total faturado: ${formatCurrency(totalReceived)}`,
-      icon: "⚓",
-      accentBorder: "hover:border-blue-400/50",
-      bgGrad: "from-blue-950/40 to-slate-900/60",
-      textColor: "text-blue-300"
+      subValue: `Total: ${formatCurrency(totalReceived)}`,
+      textColor: "text-sky-300"
     }
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 sm:gap-4">
-      {cards.map((c) => {
-        const isSelected = activeFilter === c.id;
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-white/10 rounded-2xl border border-white/10 bg-slate-900/90 overflow-hidden">
+      {metrics.map((m) => {
+        const isSelected = activeFilter === m.id;
         return (
           <button
-            key={c.id}
+            key={m.id}
             type="button"
-            onClick={() => onSelectFilter?.(c.id)}
+            onClick={() => onSelectFilter?.(m.id)}
             className={[
-              "relative text-left rounded-2xl border p-4 sm:p-5 transition-all duration-300 backdrop-blur-md cursor-pointer",
-              "bg-gradient-to-br",
-              c.bgGrad,
+              "text-left p-4 sm:p-5 transition cursor-pointer",
               isSelected
-                ? "border-cyan-400 shadow-[0_0_20px_rgba(20,152,213,0.35)] scale-[1.02]"
-                : `border-white/10 ${c.accentBorder} hover:-translate-y-0.5 hover:shadow-lg`
+                ? "bg-white/10 ring-1 ring-inset ring-cyan-400/50"
+                : "hover:bg-white/5"
             ].join(" ")}
           >
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xl sm:text-2xl">{c.icon}</span>
-              <span className="text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-300">
-                {c.badge}
-              </span>
-            </div>
-
             <p className="text-xs font-semibold text-slate-400 truncate">
-              {c.title}
+              {m.title}
             </p>
-
-            <p className={["text-xl sm:text-2xl font-extrabold tracking-tight mt-1", c.textColor].join(" ")}>
-              {c.mainValue}
+            <p className={["text-xl sm:text-2xl font-extrabold tracking-tight mt-1", m.textColor].join(" ")}>
+              {m.mainValue}
             </p>
-
             <p className="text-[11px] text-slate-400 mt-1 truncate">
-              {c.subValue}
+              {m.subValue}
             </p>
           </button>
         );

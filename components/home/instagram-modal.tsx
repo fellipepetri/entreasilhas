@@ -3,6 +3,15 @@
 import Image from "next/image";
 import { useEffect, useState, useRef } from "react";
 import type { InstagramPost, InstagramProfile } from "@/data/instagram";
+import {
+  ArrowUpRightIcon,
+  CheckIcon,
+  CloseIcon,
+  FilmIcon,
+  InstagramIcon,
+  MapPinIcon,
+  WhatsAppIcon
+} from "@/components/ui/icons";
 
 interface InstagramModalProps {
   post: InstagramPost;
@@ -12,25 +21,6 @@ interface InstagramModalProps {
   onClose: () => void;
   onPrev: () => void;
   onNext: () => void;
-}
-
-function InstagramIcon({ className = "w-5 h-5" }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-    </svg>
-  );
 }
 
 function HeartIcon({ filled, className = "w-6 h-6" }: { filled?: boolean; className?: string }) {
@@ -254,10 +244,10 @@ export function InstagramModal({
       <button
         type="button"
         onClick={onClose}
-        className="fixed top-3 right-3 sm:top-5 sm:right-6 z-50 text-white/80 hover:text-white text-2xl sm:text-3xl font-light w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full hover:bg-white/10 transition"
+        className="fixed top-3 right-3 sm:top-5 sm:right-6 z-50 text-white/80 hover:text-white w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full hover:bg-white/10 transition"
         aria-label="Fechar modal do Instagram"
       >
-        ✕
+        <CloseIcon className="w-5 h-5" />
       </button>
 
       {/* Seta de navegação Desktop: Anterior */}
@@ -316,7 +306,7 @@ export function InstagramModal({
           ) : (
             <Image
               src={post.image}
-              alt={post.caption.slice(0, 80)}
+              alt={post.caption ? post.caption.slice(0, 80) : `Publicação de @${profile.username}`}
               fill
               priority
               sizes="(max-width: 1024px) 100vw, 60vw"
@@ -324,12 +314,13 @@ export function InstagramModal({
             />
           )}
 
-          {/* Badge superior com tipo de mídia */}
+          {/* Indicador discreto de mídia */}
           <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-10">
-            <span className="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-black/60 backdrop-blur-md text-white border border-white/20 flex items-center gap-1.5 shadow">
-              <span>{post.mediaType === "VIDEO" ? "🎥 Reels" : post.mediaType === "CAROUSEL_ALBUM" ? "🎠 Álbum" : "📸 Foto"}</span>
+            <span className="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-black/65 text-white flex items-center gap-1.5">
+              {post.mediaType === "VIDEO" && <FilmIcon className="w-3.5 h-3.5" />}
+              <span>{post.mediaType === "VIDEO" ? "Reels" : post.mediaType === "CAROUSEL_ALBUM" ? "Álbum" : "Foto"}</span>
               <span className="text-white/40">•</span>
-              <span className="text-[10px] sm:text-[11px] text-slate-300">{currentIndex + 1} de {totalPosts}</span>
+              <span className="text-[10px] sm:text-[11px] text-slate-200">{currentIndex + 1} de {totalPosts}</span>
             </span>
           </div>
 
@@ -372,27 +363,28 @@ export function InstagramModal({
               rel="noopener noreferrer"
               className="flex items-center gap-3 group"
             >
-              <div className="relative p-[2px] rounded-full bg-gradient-to-tr from-amber-400 via-rose-500 to-purple-600 shadow-sm">
-                <div className="relative w-9 h-9 rounded-full overflow-hidden bg-white p-0.5">
-                  <Image
-                    src={profile.avatarUrl}
-                    alt={profile.name}
-                    fill
-                    sizes="36px"
-                    className="object-contain p-0.5"
-                  />
-                </div>
+              <div className="relative w-9 h-9 rounded-full overflow-hidden bg-white border border-slate-200 p-0.5">
+                <Image
+                  src={profile.avatarUrl}
+                  alt={profile.name}
+                  fill
+                  sizes="36px"
+                  className="object-contain p-0.5"
+                />
               </div>
 
               <div>
                 <div className="flex items-center gap-1">
-                  <span className="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-rose-600 transition">
+                  <span className="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-brand-sea transition">
                     {profile.username}
                   </span>
-                  <span className="text-sky-500 text-[10px]">✓</span>
+                  <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-brand-sea text-white">
+                    <CheckIcon className="w-2.5 h-2.5" />
+                  </span>
                 </div>
-                <p className="text-[11px] text-slate-500 font-medium truncate max-w-[170px] sm:max-w-[210px]">
-                  📍 {post.location}
+                <p className="text-[11px] text-slate-500 font-medium truncate max-w-[170px] sm:max-w-[210px] flex items-center gap-1">
+                  <MapPinIcon className="w-3 h-3 text-brand-sea shrink-0" />
+                  <span className="truncate">{post.location}</span>
                 </p>
               </div>
             </a>
@@ -449,11 +441,10 @@ export function InstagramModal({
             </div>
 
             {/* Chamada para reserva e turismo náutico */}
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-              <div className="flex items-center gap-2 text-brand-deep font-bold text-xs">
-                <span>🚤</span>
-                <span>Gostou desse destino?</span>
-              </div>
+            <div className="pt-4 border-t border-slate-100 space-y-2">
+              <p className="text-brand-deep font-bold text-xs">
+                Gostou desse destino?
+              </p>
               <p className="text-xs text-slate-600 leading-relaxed">
                 Navegue pelas praias de {post.location} a bordo de nossas lanchas exclusivas.
               </p>
@@ -461,10 +452,10 @@ export function InstagramModal({
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs transition shadow-sm w-full justify-center"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition w-full justify-center"
               >
+                <WhatsAppIcon className="w-4 h-4 shrink-0" />
                 <span>Conversar no WhatsApp</span>
-                <span>💬</span>
               </a>
             </div>
           </div>
@@ -541,11 +532,11 @@ export function InstagramModal({
               href={post.permalink}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-500 via-pink-600 to-purple-600 hover:from-rose-600 hover:to-purple-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition shadow-md hover:scale-[1.01]"
+              className="w-full py-2.5 px-4 rounded-xl bg-brand-deep hover:bg-brand-tide text-white font-bold text-xs flex items-center justify-center gap-2 transition"
             >
               <InstagramIcon className="w-4 h-4 text-white" />
               <span>Ver publicação original no Instagram</span>
-              <span>↗</span>
+              <ArrowUpRightIcon className="w-3.5 h-3.5" />
             </a>
           </div>
         </div>

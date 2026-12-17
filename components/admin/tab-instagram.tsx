@@ -1,8 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { InstagramPost, InstagramProfile } from "@/lib/content-types";
+import {
+  AlertTriangleIcon,
+  CheckIcon,
+  CloseIcon,
+  EyeIcon,
+  EyeOffIcon,
+  InstagramIcon,
+  RotateCwIcon
+} from "@/components/ui/icons";
 import { ImageUploader } from "./image-uploader";
+
+interface InstagramLiveStatus {
+  configured: boolean;
+  tokenSource: "admin" | "env" | "none";
+  isLive: boolean;
+  postsCount: number;
+  lastSyncAt: string | null;
+  lastRefreshedAt: string | null;
+  username: string;
+  errorCode?: number;
+  errorMessage?: string;
+  isSessionInvalid: boolean;
+}
 
 interface TabInstagramProps {
   profile: InstagramProfile;
@@ -21,10 +43,112 @@ export function TabInstagram({
   isEnabled,
   onToggleEnabled
 }: TabInstagramProps) {
-  const [subTab, setSubTab] = useState<"profile" | "posts">("profile");
+  const [subTab, setSubTab] = useState<"live" | "profile" | "posts">("live");
   const [selectedPostIndex, setSelectedPostIndex] = useState(0);
 
+  const [liveStatus, setLiveStatus] = useState<InstagramLiveStatus | null>(null);
+  const [isLoadingStatus, setIsLoadingStatus] = useState(false);
+  const [tokenInput, setTokenInput] = useState("");
+  const [showToken, setShowToken] = useState(false);
+  const [isSubmittingToken, setIsSubmittingToken] = useState(false);
+  const [actionFeedback, setActionFeedback] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
+
   const currentPost = posts[selectedPostIndex] || posts[0];
+
+  useEffect(() => {
+    let active = true;
+    async function loadStatus() {
+      try {
+        const res = await fetch("/api/admin/instagram", { cache: "no-store" });
+        if (res.ok && active) {
+          const data = (await res.json()) as InstagramLiveStatus;
+          setLiveStatus(data);
+        }
+      } catch {
+        // silencioso
+      }
+    }
+    loadStatus();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleSyncNow = async () => {
+    setIsLoadingStatus(true);
+    setActionFeedback(null);
+    try {
+      const res = await fetch("/api/admin/instagram", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "test-sync" })
+      });
+      const data = await res.json();
+      if (data.status) {
+        setLiveStatus(data.status);
+      }
+      setActionFeedback({
+        type: data.success ? "success" : "error",
+        text: data.message || "Falha ao sincronizar."
+      });
+    } catch {
+      setActionFeedback({ type: "error", text: "Erro de rede ao testar sincronização." });
+    } finally {
+      setIsLoadingStatus(false);
+    }
+  };
+
+  const handleSaveToken = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!tokenInput.trim()) return;
+    setIsSubmittingToken(true);
+    setActionFeedback(null);
+    try {
+      const res = await fetch("/api/admin/instagram", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "save-token", token: tokenInput })
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setLiveStatus(data.status);
+        setTokenInput("");
+        setActionFeedback({ type: "success", text: data.message });
+      } else {
+        setActionFeedback({ type: "error", text: data.error || "Token inválido." });
+      }
+    } catch {
+      setActionFeedback({ type: "error", text: "Erro ao salvar e validar o token." });
+    } finally {
+      setIsSubmittingToken(false);
+    }
+  };
+
+  const handleRefreshToken = async () => {
+    setIsSubmittingToken(true);
+    setActionFeedback(null);
+    try {
+      const res = await fetch("/api/admin/instagram", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "refresh-token" })
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setLiveStatus(data.status);
+        setActionFeedback({ type: "success", text: data.message });
+      } else {
+        setActionFeedback({ type: "error", text: data.error || "Erro ao renovar token." });
+      }
+    } catch {
+      setActionFeedback({ type: "error", text: "Erro de conexão ao renovar token." });
+    } finally {
+      setIsSubmittingToken(false);
+    }
+  };
 
   const handleUpdateProfile = (field: keyof InstagramProfile, value: unknown) => {
     onChangeProfile({
@@ -46,7 +170,7 @@ export function TabInstagram({
     const newPost: InstagramPost = {
       id: `post-${Date.now()}`,
       image: "/images/instagram/post-1.jpg",
-      caption: "Novo post incrível navegando pelas águas calmas da Baía de Todos-os-Santos! 🌴🚤 #entreasilhas",
+      caption: "Novo post navegando pelas águas calmas da Baía de Todos-os-Santos. #entreasilhas",
       permalink: "https://www.instagram.com/entreasilhas",
       likes: 1200,
       comments: 45,
@@ -79,7 +203,7 @@ export function TabInstagram({
           isEnabled !== false ? "border-emerald-200 bg-emerald-50/70" : "border-slate-200 bg-slate-100"
         }`}>
           <div className="flex items-center gap-3">
-            <span className="text-xl">📸</span>
+            <InstagramIcon className="h-5 w-5 text-brand-deep shrink-0" />
             <div>
               <p className="text-xs sm:text-sm font-bold text-slate-900">
                 Status do Feed do Instagram no Site:{" "}
@@ -124,33 +248,187 @@ export function TabInstagram({
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200 self-start sm:self-auto text-xs font-semibold">
+        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200 self-start sm:self-auto text-xs font-semibold flex-wrap">
+          <button
+            type="button"
+            onClick={() => setSubTab("live")}
+            className={[
+              "px-3 py-1.5 rounded-lg transition cursor-pointer",
+              subTab === "live"
+                ? "bg-white text-brand-deep shadow-sm font-bold"
+                : "text-slate-600 hover:text-slate-900"
+            ].join(" ")}
+          >
+            Tempo Real (API)
+          </button>
           <button
             type="button"
             onClick={() => setSubTab("profile")}
             className={[
-              "px-3 py-1.5 rounded-lg transition",
+              "px-3 py-1.5 rounded-lg transition cursor-pointer",
               subTab === "profile"
                 ? "bg-white text-brand-deep shadow-sm font-bold"
                 : "text-slate-600 hover:text-slate-900"
             ].join(" ")}
           >
-            📸 Perfil (@{profile.username})
+            Perfil (@{profile.username})
           </button>
           <button
             type="button"
             onClick={() => setSubTab("posts")}
             className={[
-              "px-3 py-1.5 rounded-lg transition",
+              "px-3 py-1.5 rounded-lg transition cursor-pointer",
               subTab === "posts"
                 ? "bg-white text-brand-deep shadow-sm font-bold"
                 : "text-slate-600 hover:text-slate-900"
             ].join(" ")}
           >
-            🖼️ Posts Curados ({posts.length})
+            Posts Curados ({posts.length})
           </button>
         </div>
       </div>
+
+      {/* SUB-ABA 0: INTEGRAÇÃO EM TEMPO REAL */}
+      {subTab === "live" && (
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm space-y-6 max-w-3xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <h3 className="text-base font-bold text-slate-900">
+                Conexão em Tempo Real com @{profile.username}
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Exibe automaticamente as 9 publicações mais recentes da conta oficial via Instagram Graph API.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleSyncNow}
+              disabled={isLoadingStatus}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition cursor-pointer self-start sm:self-center"
+            >
+              <RotateCwIcon className={`h-3.5 w-3.5 ${isLoadingStatus ? "animate-spin" : ""}`} />
+              <span>{isLoadingStatus ? "Sincronizando..." : "Sincronizar Agora"}</span>
+            </button>
+          </div>
+
+          {liveStatus && (
+            <div
+              className={`rounded-2xl border p-4 text-xs space-y-2 ${
+                liveStatus.isLive
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                  : "border-amber-200 bg-amber-50 text-amber-900"
+              }`}
+            >
+              <div className="flex items-center gap-2 font-bold">
+                {liveStatus.isLive ? (
+                  <CheckIcon className="h-4 w-4 text-emerald-600 shrink-0" />
+                ) : (
+                  <AlertTriangleIcon className="h-4 w-4 text-amber-600 shrink-0" />
+                )}
+                <span>
+                  {liveStatus.isLive
+                    ? `Conectado ao vivo (${liveStatus.postsCount} publicações sincronizadas)`
+                    : "Feed ao vivo indisponível — exibindo posts de reserva cadastrados"}
+                </span>
+              </div>
+
+              <div className="text-[11px] opacity-90 space-y-1 pl-6">
+                <p>
+                  Origem do token:{" "}
+                  <strong>
+                    {liveStatus.tokenSource === "admin"
+                      ? "Painel Administrativo"
+                      : liveStatus.tokenSource === "env"
+                      ? "Variável de Ambiente (.env)"
+                      : "Não configurado"}
+                  </strong>
+                  {liveStatus.lastSyncAt && (
+                    <>
+                      {" • "}Última verificação:{" "}
+                      {new Date(liveStatus.lastSyncAt).toLocaleString("pt-BR")}
+                    </>
+                  )}
+                </p>
+                {!liveStatus.isLive && liveStatus.errorMessage && (
+                  <p className="font-mono text-[11px] bg-white/70 border border-amber-200 rounded-lg p-2 mt-1">
+                    {liveStatus.errorCode ? `[Meta ${liveStatus.errorCode}] ` : ""}
+                    {liveStatus.errorMessage}
+                  </p>
+                )}
+                {liveStatus.isSessionInvalid && (
+                  <p className="pt-1 font-medium">
+                    A sessão do token atual foi invalidada pela Meta (ex.: troca de senha ou expiração de segurança). Gere um novo token no Meta for Developers e cole abaixo.
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+
+          {actionFeedback && (
+            <div
+              className={`rounded-2xl border p-3.5 text-xs font-medium flex items-center gap-2 ${
+                actionFeedback.type === "success"
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                  : "border-rose-200 bg-rose-50 text-rose-800"
+              }`}
+            >
+              {actionFeedback.type === "success" ? (
+                <CheckIcon className="h-4 w-4 text-emerald-600 shrink-0" />
+              ) : (
+                <AlertTriangleIcon className="h-4 w-4 text-rose-600 shrink-0" />
+              )}
+              <span>{actionFeedback.text}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSaveToken} className="space-y-3 pt-2 border-t border-slate-100">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+              Atualizar Access Token do Instagram (IGAA ou EAA)
+            </label>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <div className="relative flex-1">
+                <input
+                  type={showToken ? "text" : "password"}
+                  value={tokenInput}
+                  onChange={(e) => setTokenInput(e.target.value)}
+                  placeholder="Cole aqui o novo Access Token gerado no Meta for Developers..."
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 pr-10 text-xs font-mono text-slate-900 focus:border-brand-sea focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowToken(!showToken)}
+                  aria-label={showToken ? "Ocultar token" : "Exibir token"}
+                  className="absolute right-2.5 top-2 text-slate-500 hover:text-slate-700 p-1 cursor-pointer"
+                >
+                  {showToken ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
+                </button>
+              </div>
+              <button
+                type="submit"
+                disabled={isSubmittingToken || !tokenInput.trim()}
+                className="px-5 py-2.5 rounded-xl bg-brand-deep hover:bg-brand-tide disabled:opacity-50 text-white text-xs font-bold transition cursor-pointer shrink-0"
+              >
+                {isSubmittingToken ? "Validando..." : "Testar e Conectar"}
+              </button>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+              <span>
+                O token é validado imediatamente na Meta API e salvo com segurança apenas no servidor.
+              </span>
+              {liveStatus?.isLive && (
+                <button
+                  type="button"
+                  onClick={handleRefreshToken}
+                  disabled={isSubmittingToken}
+                  className="font-semibold text-brand-sea hover:underline cursor-pointer"
+                >
+                  Estender validade (+60 dias)
+                </button>
+              )}
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* SUB-ABA 1: PERFIL */}
       {subTab === "profile" && (
@@ -295,9 +573,10 @@ export function TabInstagram({
                         e.stopPropagation();
                         handleDeletePost(idx);
                       }}
-                      className="p-1 text-rose-400 hover:text-rose-600 text-xs shrink-0"
+                      aria-label="Excluir post"
+                      className="p-1 text-rose-400 hover:text-rose-600 shrink-0 cursor-pointer"
                     >
-                      ✕
+                      <CloseIcon className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 );

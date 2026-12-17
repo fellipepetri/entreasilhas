@@ -5,11 +5,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { PwaTopBanner } from "@/components/pwa-top-banner";
 import type { SiteFeatures } from "@/lib/content-types";
+import {
+  ArrowUpRightIcon,
+  CalendarIcon,
+  CheckIcon,
+  LogOutIcon
+} from "@/components/ui/icons";
 
 export interface TabItem {
   id: string;
   label: string;
-  icon: string;
+  icon?: string;
 }
 
 interface AdminHeaderProps {
@@ -108,14 +114,12 @@ export function AdminHeader({
                   if (onSelectTab) onSelectTab("settings");
                   else onNavigateTab?.("settings");
                 }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-amber-400 bg-amber-500/15 hover:bg-amber-500/25 text-amber-900 px-3 py-1.5 text-xs font-bold transition shadow-xs cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-amber-400 bg-amber-50 text-amber-900 px-3 py-1.5 text-xs font-bold transition cursor-pointer"
                 title="O Modo Em Construção está ativo no site. Clique para gerenciar."
               >
-                <span>🚧</span>
-                <span className="hidden sm:inline">Em Construção</span>
-                <span className="uppercase text-[9px] bg-amber-500 text-white px-1.5 py-0.5 rounded-md font-extrabold">
-                  Ativo
-                </span>
+                <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+                <span className="hidden sm:inline">Em Construção Ativo</span>
+                <span className="sm:hidden">Construção</span>
               </button>
             )}
 
@@ -133,7 +137,7 @@ export function AdminHeader({
               className={[
                 "inline-flex items-center gap-2 rounded-xl px-3.5 sm:px-4 py-2 text-xs font-bold transition shadow-sm cursor-pointer",
                 hasUnsavedChanges
-                  ? "bg-emerald-500 hover:bg-emerald-600 text-white animate-pulse shadow-emerald-500/30 shadow-md ring-2 ring-emerald-400"
+                  ? "bg-emerald-600 hover:bg-emerald-500 text-white"
                   : "bg-slate-900 hover:bg-slate-800 text-white"
               ].join(" ")}
             >
@@ -143,40 +147,32 @@ export function AdminHeader({
                   <span>Salvando...</span>
                 </>
               ) : hasUnsavedChanges ? (
-                <>
-                  <span>Salvar Alterações</span>
-                  <span>✨</span>
-                </>
+                <span>Salvar Alterações</span>
               ) : (
-                <>
-                  <span>Salvar</span>
-                  <span>💾</span>
-                </>
+                <span>Salvar</span>
               )}
             </button>
 
-            {/* Submenu Vertical de Seções (ao lado direito de Salvar) */}
+            {/* Submenu Vertical de Seções */}
             {tabs && tabs.length > 0 && onSelectTab && (
               <div className="relative" ref={menuRef}>
                 <button
                   type="button"
                   onClick={() => setIsSectionsMenuOpen((prev) => !prev)}
                   className={[
-                    "inline-flex items-center gap-2 rounded-xl px-3 sm:px-3.5 py-2 text-xs font-bold transition shadow-xs border cursor-pointer",
+                    "inline-flex items-center gap-2 rounded-xl px-3 sm:px-3.5 py-2 text-xs font-bold transition border cursor-pointer",
                     isSectionsMenuOpen
-                      ? "border-brand-deep bg-brand-deep text-white shadow-sm ring-2 ring-brand-deep/20"
+                      ? "border-brand-deep bg-brand-deep text-white"
                       : "border-slate-300 bg-white hover:bg-slate-50 text-slate-800 hover:border-slate-400"
                   ].join(" ")}
                   title="Clique para escolher a seção do site para editar"
                   aria-expanded={isSectionsMenuOpen}
                 >
-                  <span className="text-sm">📑</span>
                   <span className="flex items-center gap-1.5">
                     <span>Seções</span>
                     {activeTabItem && (
-                      <span className="hidden md:inline-flex items-center gap-1 text-[11px] font-semibold opacity-90 border-l border-current/25 pl-1.5">
-                        <span>{activeTabItem.icon}</span>
-                        <span className="max-w-[125px] truncate">{activeTabItem.label}</span>
+                      <span className="hidden md:inline-flex items-center text-[11px] font-semibold opacity-90 border-l border-current/25 pl-1.5 max-w-[130px] truncate">
+                        {activeTabItem.label}
                       </span>
                     )}
                   </span>
@@ -197,7 +193,6 @@ export function AdminHeader({
                   </svg>
                 </button>
 
-                {/* Backdrop no mobile para fechar facilmente ao tocar fora */}
                 {isSectionsMenuOpen && (
                   <div
                     className="fixed inset-0 z-40 bg-slate-950/20 backdrop-blur-xs sm:hidden"
@@ -206,7 +201,6 @@ export function AdminHeader({
                   />
                 )}
 
-                {/* Dropdown com Lista Vertical e Barra de Rolagem */}
                 {isSectionsMenuOpen && (
                   <div
                     className="fixed sm:absolute inset-x-4 sm:inset-x-auto sm:right-0 top-16 sm:top-full mt-2 w-auto sm:w-80 rounded-2xl border border-slate-300/90 bg-slate-100 shadow-2xl p-2.5 z-50 animate-in fade-in zoom-in-95 duration-150"
@@ -216,20 +210,15 @@ export function AdminHeader({
                         "0 20px 45px -10px rgba(15, 23, 42, 0.22), 0 8px 16px -6px rgba(15, 23, 42, 0.12)"
                     }}
                   >
-                    {/* Cabeçalho do Submenu */}
                     <div className="px-3 py-2 border-b border-slate-200 flex items-center justify-between mb-1">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-xs">📂</span>
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                          Seções do Site
-                        </span>
-                      </div>
-                      <span className="text-[10px] font-semibold text-slate-600 bg-white border border-slate-200 px-2 py-0.5 rounded-full">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        Seções do Site
+                      </span>
+                      <span className="text-[11px] font-semibold text-slate-600">
                         {tabs.length} seções
                       </span>
                     </div>
 
-                    {/* Lista Vertical de Seções com Rolagem Customizada */}
                     <div className="max-h-[min(380px,65vh)] overflow-y-auto py-1.5 space-y-1 custom-scrollbar pr-1">
                       {tabs.map((tab) => {
                         const isActive = activeTab === tab.id;
@@ -253,10 +242,7 @@ export function AdminHeader({
                               isFeatureDisabled && !isActive ? "opacity-75" : ""
                             ].join(" ")}
                           >
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <span className="text-base shrink-0">{tab.icon}</span>
-                              <span className="truncate">{tab.label}</span>
-                            </div>
+                            <span className="truncate">{tab.label}</span>
 
                             <div className="flex items-center gap-1.5 shrink-0">
                               {isFeatureDisabled && (
@@ -271,7 +257,7 @@ export function AdminHeader({
                                 </span>
                               )}
                               {isActive ? (
-                                <span className="text-xs font-bold text-cyan-300">✓</span>
+                                <CheckIcon className="w-3.5 h-3.5 text-cyan-300" />
                               ) : (
                                 <span className="text-[10px] text-slate-400 opacity-0 group-hover:opacity-100 transition">
                                   →
@@ -287,28 +273,25 @@ export function AdminHeader({
               </div>
             )}
 
-            {/* Atalho para Painel de Agendamentos */}
             <Link
               href="/agenda-painel"
               className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-3 py-2 text-xs font-semibold transition hover:border-slate-400"
               title="Ir para o painel de reservas e agendamentos"
             >
-              <span>📅</span>
+              <CalendarIcon className="w-3.5 h-3.5 text-brand-sea" />
               <span>Agendamentos</span>
             </Link>
 
-            {/* Link para o Site Público */}
             <a
               href="/"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-3.5 py-2 text-xs font-semibold transition"
+              className="hidden sm:inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-3.5 py-2 text-xs font-semibold transition"
             >
               <span>Ver Site</span>
-              <span>↗</span>
+              <ArrowUpRightIcon className="w-3.5 h-3.5" />
             </a>
 
-            {/* Usuário e Logout */}
             <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
               <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-slate-600 font-medium">
                 <span className="w-2 h-2 rounded-full bg-emerald-500" />
@@ -317,11 +300,11 @@ export function AdminHeader({
               <button
                 type="button"
                 onClick={onLogout}
-                className="inline-flex items-center gap-1 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 px-2.5 py-1.5 text-xs font-medium transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 px-2.5 py-1.5 text-xs font-medium transition cursor-pointer"
                 title="Encerrar sessão administrativa"
               >
                 <span>Sair</span>
-                <span>🚪</span>
+                <LogOutIcon className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>

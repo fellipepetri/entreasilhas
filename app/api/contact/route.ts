@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     await sendTransactionalEmail({
       to: "entreasilhasturismo@gmail.com",
       replyTo: email,
-      subject: `📩 Novo Contato no Site: ${nome} (${tipo})`,
+      subject: `Novo Contato no Site: ${nome} (${tipo})`,
       text: `Novo contato recebido pelo site Entre as Ilhas:\n\nNome: ${nome}\nEmail: ${email}\nTelefone: ${telefone}\nInteresse: ${tipo}\n\nMensagem:\n${mensagem}`,
       html: `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">

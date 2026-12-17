@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { PANORAMA_SCENES, type PanoramaScene } from "@/data/experience-360";
+import { MapPinIcon } from "@/components/ui/icons";
 
 interface MiniRadarMapProps {
   currentScene: PanoramaScene;
@@ -168,8 +169,9 @@ export function MiniRadarMap({
 
         {/* Nome do ponto atual */}
         <div className="mt-1.5 flex items-center justify-between text-[0.7rem] text-slate-300">
-          <span className="truncate max-w-[160px] font-medium text-white">
-            📍 {currentScene.title}
+          <span className="truncate max-w-[160px] font-medium text-white inline-flex items-center gap-1">
+            <MapPinIcon className="w-3 h-3 text-cyan-300 shrink-0" />
+            <span className="truncate">{currentScene.title}</span>
           </span>
           <span className="text-[0.65rem] text-cyan-400/90 font-mono">
             {Math.round(((angleDeg % 360) + 360) % 360)}° N

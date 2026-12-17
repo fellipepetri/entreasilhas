@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { ContactSectionData } from "@/lib/content-types";
+import { ChatIcon, InstagramIcon, MapPinIcon } from "@/components/ui/icons";
 
 interface TabContactProps {
   data: ContactSectionData;
@@ -61,37 +62,37 @@ export function TabContact({ data, onChange }: TabContactProps) {
             type="button"
             onClick={() => setSubTab("page")}
             className={[
-              "px-3 py-1.5 rounded-lg transition",
+              "px-3 py-1.5 rounded-lg transition cursor-pointer",
               subTab === "page"
                 ? "bg-white text-brand-deep shadow-sm font-bold"
                 : "text-slate-600 hover:text-slate-900"
             ].join(" ")}
           >
-            📄 Cabeçalho /contato
+            Cabeçalho /contato
           </button>
           <button
             type="button"
             onClick={() => setSubTab("cards")}
             className={[
-              "px-3 py-1.5 rounded-lg transition",
+              "px-3 py-1.5 rounded-lg transition cursor-pointer",
               subTab === "cards"
                 ? "bg-white text-brand-deep shadow-sm font-bold"
                 : "text-slate-600 hover:text-slate-900"
             ].join(" ")}
           >
-            📇 Cartões de Canais
+            Canais de Atendimento
           </button>
           <button
             type="button"
             onClick={() => setSubTab("modal")}
             className={[
-              "px-3 py-1.5 rounded-lg transition",
+              "px-3 py-1.5 rounded-lg transition cursor-pointer",
               subTab === "modal"
                 ? "bg-white text-brand-deep shadow-sm font-bold"
                 : "text-slate-600 hover:text-slate-900"
             ].join(" ")}
           >
-            💬 Modal do Formulário
+            Modal do Formulário
           </button>
         </div>
       </div>
@@ -168,7 +169,7 @@ export function TabContact({ data, onChange }: TabContactProps) {
           {/* Card 1: WhatsApp */}
           <div className="rounded-3xl border border-emerald-200 bg-emerald-50/30 p-6 shadow-sm space-y-4">
             <div className="flex items-center gap-2 text-emerald-800 font-bold text-base border-b border-emerald-200/60 pb-2">
-              <span>💬</span>
+              <ChatIcon className="h-4 w-4 shrink-0" />
               <span>Cartão 1: Canal do WhatsApp</span>
             </div>
 
@@ -253,7 +254,7 @@ export function TabContact({ data, onChange }: TabContactProps) {
           {/* Card 2: Instagram */}
           <div className="rounded-3xl border border-rose-200 bg-rose-50/30 p-6 shadow-sm space-y-4">
             <div className="flex items-center gap-2 text-rose-800 font-bold text-base border-b border-rose-200/60 pb-2">
-              <span>📸</span>
+              <InstagramIcon className="h-4 w-4 shrink-0" />
               <span>Cartão 2: Perfil do Instagram</span>
             </div>
 
@@ -338,7 +339,7 @@ export function TabContact({ data, onChange }: TabContactProps) {
           {/* Card 3: Base da Operação */}
           <div className="rounded-3xl border border-sky-200 bg-sky-50/30 p-6 shadow-sm space-y-4">
             <div className="flex items-center gap-2 text-sky-800 font-bold text-base border-b border-sky-200/60 pb-2">
-              <span>📍</span>
+              <MapPinIcon className="h-4 w-4 shrink-0" />
               <span>Cartão 3: Base da Operação & Embarques</span>
             </div>
 

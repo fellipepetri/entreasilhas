@@ -69,13 +69,20 @@ export default async function RootLayout({ children }: RootLayoutProps) {
           maintenance={content?.settings?.maintenance}
           initialIsAdmin={isAdmin}
         >
+          {/* Link de acessibilidade para pular navegação (WCAG 2.2 AA) */}
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2.5 focus:bg-brand-sea focus:text-white focus:font-bold focus:rounded-xl focus:shadow-2xl focus:outline-none focus:ring-2 focus:ring-white"
+          >
+            Pular para o conteúdo principal
+          </a>
           <div className="relative isolate flex min-h-screen flex-col">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[38rem] bg-[radial-gradient(circle_at_top,_rgba(20,152,213,0.20),_transparent_58%)]"
             />
             <SiteHeader />
-            <main className="flex-1">{children}</main>
+            <main id="main-content" className="flex-1">{children}</main>
             <SiteFooter />
           </div>
         </MaintenanceGuard>

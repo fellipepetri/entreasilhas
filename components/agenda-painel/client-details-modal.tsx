@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { BookingItem, PaymentStatus, BookingStatus } from "@/lib/booking-types";
+import { CloseIcon, WhatsAppIcon } from "@/components/ui/icons";
 
 interface ClientDetailsModalProps {
   booking: BookingItem | null;
@@ -78,26 +79,22 @@ export function ClientDetailsModal({
       case "pago_total":
         return {
           label: "100% Pago (Total)",
-          bg: "bg-emerald-500/20 text-emerald-300 border-emerald-400/40",
-          icon: "✓"
+          bg: "bg-emerald-500/20 text-emerald-300 border-emerald-400/40"
         };
       case "pago_parcial":
         return {
           label: "50% Pago (Sinal Recebido)",
-          bg: "bg-amber-500/20 text-amber-300 border-amber-400/40",
-          icon: "½"
+          bg: "bg-amber-500/20 text-amber-300 border-amber-400/40"
         };
       case "pendente":
         return {
           label: "Falta Pagar (Pendente)",
-          bg: "bg-rose-500/20 text-rose-300 border-rose-400/40",
-          icon: "⏳"
+          bg: "bg-rose-500/20 text-rose-300 border-rose-400/40"
         };
       case "reembolsado":
         return {
           label: "Reembolsado",
-          bg: "bg-slate-500/20 text-slate-300 border-slate-400/40",
-          icon: "↺"
+          bg: "bg-slate-500/20 text-slate-300 border-slate-400/40"
         };
     }
   };
@@ -222,19 +219,17 @@ export function ClientDetailsModal({
             className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white/80 transition hover:bg-white/20 hover:text-white cursor-pointer"
             aria-label="Fechar"
           >
-            ✕
+            <CloseIcon className="h-4 w-4" />
           </button>
         </div>
 
         {/* Badges de Status */}
         <div className="mt-4 flex flex-wrap items-center gap-2.5">
-          <span className={["inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border", paymentBadge.bg].join(" ")}>
-            <span>{paymentBadge.icon}</span>
+          <span className={["inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border", paymentBadge.bg].join(" ")}>
             <span>{paymentBadge.label}</span>
           </span>
 
-          <span className={["inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border", statusBadge.bg].join(" ")}>
-            <span>⚓</span>
+          <span className={["inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border", statusBadge.bg].join(" ")}>
             <span>{statusBadge.label}</span>
           </span>
 
@@ -244,8 +239,8 @@ export function ClientDetailsModal({
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white transition shadow-sm ml-auto cursor-pointer"
           >
+            <WhatsAppIcon className="h-3.5 w-3.5" />
             <span>Conversar no WhatsApp</span>
-            <span>💬</span>
           </a>
         </div>
 
@@ -255,7 +250,7 @@ export function ClientDetailsModal({
           <div className="rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-5 space-y-3">
             <div className="flex items-center justify-between border-b border-white/10 pb-2">
               <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">
-                👤 Dados do Titular (Charter)
+                Dados do Titular (Charter)
               </span>
             </div>
 
@@ -283,7 +278,7 @@ export function ClientDetailsModal({
           <div className="rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-5 space-y-3">
             <div className="flex items-center justify-between border-b border-white/10 pb-2">
               <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">
-                🛥️ Detalhes do Passeio
+                Detalhes do Passeio
               </span>
             </div>
 
@@ -323,7 +318,7 @@ export function ClientDetailsModal({
           <div className="rounded-2xl border border-emerald-500/20 bg-emerald-950/20 p-4 sm:p-5 space-y-3 md:col-span-2">
             <div className="flex items-center justify-between border-b border-white/10 pb-2">
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-                💰 Extrato Financeiro & Pagamento
+                Extrato Financeiro & Pagamento
               </span>
               <span className="text-xs text-slate-400">
                 Método: <strong className="text-white">{booking.financial.paymentMethod}</strong>
@@ -370,7 +365,7 @@ export function ClientDetailsModal({
                 disabled={booking.financial.paymentStatus === "pago_total"}
                 className="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500 hover:text-white transition disabled:opacity-40 cursor-pointer"
               >
-                ✓ Marcar 100% Pago
+                Marcar 100% Pago
               </button>
               <button
                 type="button"
@@ -378,7 +373,7 @@ export function ClientDetailsModal({
                 disabled={booking.financial.paymentStatus === "pago_parcial"}
                 className="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500 hover:text-white transition disabled:opacity-40 cursor-pointer"
               >
-                ½ Marcar 50% Pago (Sinal)
+                Marcar 50% Pago (Sinal)
               </button>
               <button
                 type="button"
@@ -386,7 +381,7 @@ export function ClientDetailsModal({
                 disabled={booking.financial.paymentStatus === "pendente"}
                 className="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500 hover:text-white transition disabled:opacity-40 cursor-pointer"
               >
-                ⏳ Marcar como Pendente
+                Marcar como Pendente
               </button>
             </div>
           </div>
@@ -394,7 +389,7 @@ export function ClientDetailsModal({
           {/* Card: Preferência de Almoço e Observações do Cliente */}
           <div className="rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-5 space-y-2 md:col-span-2">
             <span className="text-xs font-bold uppercase tracking-wider text-cyan-400 block">
-              🍽️ Almoço & Observações do Cliente
+              Almoço & Observações do Cliente
             </span>
             <p className="text-xs sm:text-sm text-slate-200">
               <strong>Preferência de Refeição:</strong> {booking.lunchPreference}
@@ -410,7 +405,7 @@ export function ClientDetailsModal({
           <div className="rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-5 space-y-3 md:col-span-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
-                📝 Anotações Internas da Agência (Visível apenas para admins)
+                Anotações Internas da Agência (Visível apenas para admins)
               </span>
               {notesFeedback && (
                 <span className="text-xs font-bold text-emerald-400 animate-fadeIn">
@@ -445,7 +440,7 @@ export function ClientDetailsModal({
                   disabled={booking.bookingStatus === "realizado"}
                   className="px-3 py-1 rounded-lg text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-500/40 hover:bg-blue-500 hover:text-white transition disabled:opacity-40 cursor-pointer"
                 >
-                  ✓ Marcar Realizado
+                  Marcar Realizado
                 </button>
                 <button
                   type="button"
@@ -453,7 +448,7 @@ export function ClientDetailsModal({
                   disabled={booking.bookingStatus === "cancelado"}
                   className="px-3 py-1 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500 hover:text-white transition disabled:opacity-40 cursor-pointer"
                 >
-                  ✕ Cancelar
+                  Cancelar
                 </button>
               </div>
             </div>
@@ -467,7 +462,6 @@ export function ClientDetailsModal({
             onClick={handlePrint}
             className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer"
           >
-            <span>🖨️</span>
             <span>Imprimir Resumo da Reserva</span>
           </button>
 

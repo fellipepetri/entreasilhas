@@ -18,6 +18,19 @@ import { InfoModal } from "./info-modal";
 import { TourModal } from "./tour-modal";
 import { SecretsModal } from "./secrets-modal";
 import { PhotoModeModal } from "./photo-mode-modal";
+import {
+  CameraIcon,
+  CloseIcon,
+  CompassIcon,
+  MaximizeIcon,
+  MinimizeIcon,
+  RotateCwIcon,
+  SmartphoneIcon,
+  Volume2Icon,
+  VolumeXIcon,
+  ZoomInIcon,
+  ZoomOutIcon
+} from "@/components/ui/icons";
 
 interface ProjectedHotspot {
   hotspot: PanoramaHotspot;
@@ -644,16 +657,16 @@ export function PanoramaViewer({
         </div>
       )}
 
-      {/* 4. Dica de Interação Inicial (Desvanece após 5s) */}
+      {/* 4. Dica de Interação Inicial */}
       {showHint && (
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-20 animate-pulse px-4 max-w-sm">
-          <div className="flex flex-col items-center gap-2 px-4 py-3 rounded-2xl bg-slate-950/85 backdrop-blur-md border border-white/20 text-white text-center shadow-2xl">
-            <span className="text-xl sm:text-2xl">↔️</span>
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-20 px-4 max-w-sm">
+          <div className="flex flex-col items-center gap-1.5 px-4 py-3 rounded-2xl bg-slate-950/85 backdrop-blur-md border border-white/20 text-white text-center shadow-2xl">
+            <CompassIcon className="w-6 h-6 text-cyan-300" />
             <p className="font-semibold text-xs sm:text-sm">
               Arraste para olhar em todas as direções (360°)
             </p>
             <p className="text-[10px] text-slate-300">
-              Use pinça ou scroll para zoom • Toque nos ícones para interagir
+              Use pinça ou scroll para zoom • Toque nos pontos para interagir
             </p>
           </div>
         </div>
@@ -691,7 +704,8 @@ export function PanoramaViewer({
               onClick={onCloseStandalone}
               className="pointer-events-auto px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 backdrop-blur-md transition shadow-lg flex items-center gap-1.5"
             >
-              <span>✕ Sair</span>
+              <CloseIcon className="w-3.5 h-3.5" />
+              <span>Sair</span>
             </button>
           )}
 
@@ -752,12 +766,12 @@ export function PanoramaViewer({
               "p-2 rounded-xl transition flex items-center justify-center text-sm",
               isAutoRotate
                 ? "bg-cyan-500/30 text-cyan-300 border border-cyan-400/40"
-                : "text-slate-400 hover:text-white hover:bg-white/10"
+                : "text-slate-300 hover:text-white hover:bg-white/10"
             ].join(" ")}
             title={isAutoRotate ? "Pausar autorrotação" : "Iniciar autorrotação"}
             aria-label="Autorrotação"
           >
-            <span className={isAutoRotate ? "animate-spin" : ""}>🔄</span>
+            <RotateCwIcon className={isAutoRotate ? "w-4 h-4 animate-spin" : "w-4 h-4"} />
           </button>
 
           {/* Zoom In (Desktop) */}
@@ -768,7 +782,7 @@ export function PanoramaViewer({
             title="Aproximar (Zoom In)"
             aria-label="Zoom In"
           >
-            🔍+
+            <ZoomInIcon className="w-4 h-4" />
           </button>
 
           {/* Zoom Out (Desktop) */}
@@ -779,7 +793,7 @@ export function PanoramaViewer({
             title="Afastar (Zoom Out)"
             aria-label="Zoom Out"
           >
-            🔍-
+            <ZoomOutIcon className="w-4 h-4" />
           </button>
 
           {/* Resetar Vista */}
@@ -790,7 +804,7 @@ export function PanoramaViewer({
             title="Resetar ângulo inicial"
             aria-label="Resetar ângulo"
           >
-            🧭
+            <CompassIcon className="w-4 h-4" />
           </button>
 
           <span className="w-px h-5 bg-white/20 mx-0.5" />
@@ -803,12 +817,12 @@ export function PanoramaViewer({
               "px-2.5 py-1.5 rounded-xl transition flex items-center gap-1.5 text-xs font-medium",
               isAudioPlaying
                 ? "bg-emerald-500/25 text-emerald-300 border border-emerald-400/40"
-                : "text-slate-400 hover:text-white hover:bg-white/10"
+                : "text-slate-300 hover:text-white hover:bg-white/10"
             ].join(" ")}
             title={isAudioPlaying ? "Mutar som ambiente" : "Ligar som ambiente de ondas"}
             aria-label="Som ambiente"
           >
-            <span>{isAudioPlaying ? "🔊" : "🔇"}</span>
+            {isAudioPlaying ? <Volume2Icon className="w-4 h-4" /> : <VolumeXIcon className="w-4 h-4" />}
             <span className="hidden sm:inline">
               {isAudioPlaying ? "Som Ligado" : "Som"}
             </span>
@@ -821,24 +835,24 @@ export function PanoramaViewer({
             className={[
               "p-2 rounded-xl transition flex items-center justify-center text-xs",
               isGyroActive
-                ? "bg-purple-500/30 text-purple-300 border border-purple-400/40"
-                : "text-slate-400 hover:text-white hover:bg-white/10"
+                ? "bg-cyan-500/30 text-cyan-200 border border-cyan-400/40"
+                : "text-slate-300 hover:text-white hover:bg-white/10"
             ].join(" ")}
             title="Giroscópio / Sensor de Movimento"
             aria-label="Giroscópio"
           >
-            📱
+            <SmartphoneIcon className="w-4 h-4" />
           </button>
 
           {/* Modo Fotógrafo */}
           <button
             type="button"
             onClick={handleCapturePhoto}
-            className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition flex items-center gap-1 shadow"
+            className="px-3 py-1.5 rounded-xl bg-brand-sand hover:bg-amber-300 text-brand-deep font-bold text-xs transition flex items-center gap-1.5"
             title="Tirar foto 360° e gerar cartão postal"
             aria-label="Modo Fotógrafo"
           >
-            <span>📸</span>
+            <CameraIcon className="w-4 h-4" />
             <span className="hidden sm:inline">Foto Postal</span>
           </button>
 
@@ -850,7 +864,7 @@ export function PanoramaViewer({
             title={isFullscreen ? "Sair da tela cheia" : "Tela cheia"}
             aria-label="Tela cheia"
           >
-            {isFullscreen ? "🗗" : "⛶"}
+            {isFullscreen ? <MinimizeIcon className="w-4 h-4" /> : <MaximizeIcon className="w-4 h-4" />}
           </button>
         </div>
       </div>

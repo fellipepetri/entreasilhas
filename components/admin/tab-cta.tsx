@@ -1,6 +1,7 @@
 "use client";
 
 import type { CtaSectionData } from "@/lib/content-types";
+import { CameraIcon, FilmIcon, WavesIcon } from "@/components/ui/icons";
 import { ImageUploader } from "./image-uploader";
 
 interface TabCtaProps {
@@ -35,7 +36,6 @@ export function TabCta({
           }`}
         >
           <div className="flex items-center gap-3">
-            <span className="text-xl">📣</span>
             <div>
               <p className="text-xs sm:text-sm font-bold text-slate-900">
                 Status da Chamada Final no Site:{" "}
@@ -146,9 +146,8 @@ export function TabCta({
           )}
           {data.buttonText && (
             <div className="pt-3">
-              <span className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-cyan-400 to-teal-400 text-slate-950 font-bold text-xs shadow-lg">
+              <span className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[linear-gradient(135deg,#16c2c0,#1498d5)] text-white font-bold text-xs shadow-lg">
                 <span>{data.buttonText}</span>
-                <span>⛵</span>
               </span>
             </div>
           )}
@@ -180,7 +179,7 @@ export function TabCta({
                   : "border-slate-300 bg-white hover:bg-slate-50 text-slate-700"
               }`}
             >
-              <span>🌊</span>
+              <WavesIcon className="h-3.5 w-3.5" />
               <span>Padrão Náutico</span>
             </button>
             <button
@@ -192,7 +191,7 @@ export function TabCta({
                   : "border-slate-300 bg-white hover:bg-slate-50 text-slate-700"
               }`}
             >
-              <span>📷</span>
+              <CameraIcon className="h-3.5 w-3.5" />
               <span>Foto / Imagem</span>
             </button>
             <button
@@ -204,7 +203,7 @@ export function TabCta({
                   : "border-slate-300 bg-white hover:bg-slate-50 text-slate-700"
               }`}
             >
-              <span>🎥</span>
+              <FilmIcon className="h-3.5 w-3.5" />
               <span>Vídeo</span>
             </button>
           </div>

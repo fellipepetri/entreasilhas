@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { GallerySectionData, ShowcaseCard } from "@/lib/content-types";
+import { CloseIcon, PlusIcon } from "@/components/ui/icons";
 import { ImageUploader } from "./image-uploader";
 
 interface TabGalleryProps {
@@ -81,7 +82,6 @@ export function TabGallery({
           isEnabled !== false ? "border-emerald-200 bg-emerald-50/70" : "border-slate-200 bg-slate-100"
         }`}>
           <div className="flex items-center gap-3">
-            <span className="text-xl">🖼️</span>
             <div>
               <p className="text-xs sm:text-sm font-bold text-slate-900">
                 Status da Galeria no Site:{" "}
@@ -128,10 +128,10 @@ export function TabGallery({
         <button
           type="button"
           onClick={handleAddCard}
-          className="inline-flex items-center gap-2 rounded-xl bg-brand-deep hover:bg-slate-800 text-white px-4 py-2 text-xs font-bold shadow transition self-start sm:self-auto"
+          className="inline-flex items-center gap-2 rounded-xl bg-brand-deep hover:bg-slate-800 text-white px-4 py-2 text-xs font-bold shadow transition self-start sm:self-auto cursor-pointer"
         >
+          <PlusIcon className="h-3.5 w-3.5" />
           <span>Adicionar Foto</span>
-          <span>➕</span>
         </button>
       </div>
 
@@ -222,9 +222,10 @@ export function TabGallery({
                     <button
                       type="button"
                       onClick={() => handleDeleteCard(idx)}
-                      className="p-1 text-rose-400 hover:text-rose-600 text-xs"
+                      aria-label="Remover foto"
+                      className="p-1 text-rose-400 hover:text-rose-600 cursor-pointer"
                     >
-                      ✕
+                      <CloseIcon className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>

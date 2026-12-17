@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import type { BookingItem } from "@/lib/booking-types";
+import { CheckIcon, CloseIcon, SearchIcon } from "@/components/ui/icons";
 
 interface AgendaHistoryViewProps {
   bookings: BookingItem[];
@@ -77,10 +78,9 @@ export function AgendaHistoryView({
   return (
     <div className="space-y-6">
       {/* Topo com Estatísticas Históricas */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-        <div className="rounded-2xl border border-blue-500/30 bg-blue-950/20 p-4 sm:p-5 backdrop-blur-md">
-          <span className="text-2xl block mb-1">⚓</span>
-          <span className="text-xs font-semibold text-slate-400 uppercase">Passeios Concluídos</span>
+      <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/10 rounded-2xl border border-white/10 bg-slate-900/60 overflow-hidden">
+        <div className="p-4 sm:p-5">
+          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Passeios Concluídos</span>
           <p className="text-2xl sm:text-3xl font-extrabold text-blue-300 mt-1">
             {realizedList.length}
           </p>
@@ -89,9 +89,8 @@ export function AgendaHistoryView({
           </span>
         </div>
 
-        <div className="rounded-2xl border border-emerald-500/30 bg-emerald-950/20 p-4 sm:p-5 backdrop-blur-md">
-          <span className="text-2xl block mb-1">💰</span>
-          <span className="text-xs font-semibold text-slate-400 uppercase">Faturamento Realizado</span>
+        <div className="p-4 sm:p-5">
+          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Faturamento Realizado</span>
           <p className="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1 truncate">
             {formatCurrency(totalRealizedRevenue)}
           </p>
@@ -100,9 +99,8 @@ export function AgendaHistoryView({
           </span>
         </div>
 
-        <div className="rounded-2xl border border-cyan-500/30 bg-cyan-950/20 p-4 sm:p-5 backdrop-blur-md">
-          <span className="text-2xl block mb-1">👥</span>
-          <span className="text-xs font-semibold text-slate-400 uppercase">Passageiros Embarcados</span>
+        <div className="p-4 sm:p-5">
+          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Passageiros Embarcados</span>
           <p className="text-2xl sm:text-3xl font-extrabold text-cyan-300 mt-1">
             {totalPassengersEmbarcados}
           </p>
@@ -111,24 +109,22 @@ export function AgendaHistoryView({
           </span>
         </div>
 
-        <div className="rounded-2xl border border-amber-500/30 bg-amber-950/20 p-4 sm:p-5 backdrop-blur-md">
-          <span className="text-2xl block mb-1">⭐</span>
-          <span className="text-xs font-semibold text-slate-400 uppercase">Média p/ Passeio</span>
+        <div className="p-4 sm:p-5">
+          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Média p/ Passeio</span>
           <p className="text-2xl sm:text-3xl font-extrabold text-amber-300 mt-1">
             {avgPassengers} <span className="text-sm font-normal text-slate-400">pessoas</span>
           </p>
           <span className="text-[11px] text-slate-400 block mt-1">
-            Ocupação excelente
+            Ocupação média por charter
           </span>
         </div>
       </div>
 
       {/* Caixa de Busca no Histórico */}
-      <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-4 sm:p-5 backdrop-blur-xl shadow-xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+      <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
         <div>
-          <h3 className="text-lg font-bold text-white flex items-center gap-2">
-            <span>📜</span>
-            <span>Registro Histórico Cronológico</span>
+          <h3 className="text-lg font-bold text-white">
+            Registro Histórico Cronológico
           </h3>
           <p className="text-xs text-slate-400 mt-0.5">
             Clique em qualquer registro para visualizar ou editar as anotações do cliente e da viagem.
@@ -141,16 +137,17 @@ export function AgendaHistoryView({
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Filtrar histórico..."
-            className="w-full rounded-xl border border-white/15 bg-white/5 py-2 pl-9 pr-4 text-xs text-white placeholder-slate-400 focus:border-cyan-400 focus:outline-none"
+            className="w-full rounded-xl border border-white/15 bg-white/5 py-2 pl-9 pr-8 text-xs text-white placeholder-slate-400 focus:border-cyan-400 focus:outline-none"
           />
-          <span className="absolute left-3 top-2 text-slate-400 text-xs">🔍</span>
+          <SearchIcon className="h-3.5 w-3.5 absolute left-3 top-2.5 text-slate-400 pointer-events-none" />
           {searchTerm && (
             <button
               type="button"
               onClick={() => setSearchTerm("")}
-              className="absolute right-2.5 top-2 text-xs text-slate-400 hover:text-white"
+              aria-label="Limpar busca"
+              className="absolute right-2.5 top-2 text-slate-400 hover:text-white cursor-pointer"
             >
-              ✕
+              <CloseIcon className="h-3.5 w-3.5" />
             </button>
           )}
         </div>
@@ -166,7 +163,7 @@ export function AgendaHistoryView({
           {sortedList.map((bk) => (
             <div
               key={bk.id}
-              className="group rounded-2xl border border-white/10 bg-slate-900/60 p-4 sm:p-5 backdrop-blur-md shadow-md transition-all hover:border-blue-400/50 hover:bg-slate-900/90 hover:shadow-xl"
+              className="group rounded-2xl border border-white/10 bg-slate-900/60 p-4 sm:p-5 transition-colors hover:border-blue-400/50 hover:bg-slate-900/90"
             >
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 {/* Informações da Data e Cliente (Clicável) */}
@@ -176,8 +173,8 @@ export function AgendaHistoryView({
                   className="flex-1 text-left flex flex-col sm:flex-row sm:items-center gap-4 cursor-pointer"
                   title="Clique para ver a ficha completa de histórico deste cliente"
                 >
-                  <div className="shrink-0 flex items-center justify-center h-12 w-12 rounded-2xl bg-blue-500/20 text-blue-300 border border-blue-400/30 text-xl font-bold">
-                    ✓
+                  <div className="shrink-0 flex items-center justify-center h-11 w-11 rounded-xl bg-blue-500/15 text-blue-300 border border-blue-400/30">
+                    <CheckIcon className="h-5 w-5" />
                   </div>
 
                   <div className="flex-1 min-w-0">

@@ -7,6 +7,7 @@ import type {
   PanoramaHotspot,
   HotspotType
 } from "@/lib/content-types";
+import { CloseIcon } from "@/components/ui/icons";
 import { ImageUploader } from "./image-uploader";
 
 interface TabExperience360Props {
@@ -132,7 +133,6 @@ export function TabExperience360({
           isEnabled !== false ? "border-emerald-200 bg-emerald-50/70" : "border-slate-200 bg-slate-100"
         }`}>
           <div className="flex items-center gap-3">
-            <span className="text-xl">🌐</span>
             <div>
               <p className="text-xs sm:text-sm font-bold text-slate-900">
                 Status da Experiência 360° no Site:{" "}
@@ -182,37 +182,37 @@ export function TabExperience360({
             type="button"
             onClick={() => setSubTab("scenes")}
             className={[
-              "px-3 py-1.5 rounded-lg transition",
+              "px-3 py-1.5 rounded-lg transition cursor-pointer",
               subTab === "scenes"
                 ? "bg-white text-brand-deep shadow-sm font-bold"
                 : "text-slate-600 hover:text-slate-900"
             ].join(" ")}
           >
-            🧭 Cenas & Hotspots ({scenes.length})
+            Cenas & Hotspots ({scenes.length})
           </button>
           <button
             type="button"
             onClick={() => setSubTab("header")}
             className={[
-              "px-3 py-1.5 rounded-lg transition",
+              "px-3 py-1.5 rounded-lg transition cursor-pointer",
               subTab === "header"
                 ? "bg-white text-brand-deep shadow-sm font-bold"
                 : "text-slate-600 hover:text-slate-900"
             ].join(" ")}
           >
-            ✏️ Textos da Seção
+            Textos da Seção
           </button>
           <button
             type="button"
             onClick={() => setSubTab("secrets")}
             className={[
-              "px-3 py-1.5 rounded-lg transition",
+              "px-3 py-1.5 rounded-lg transition cursor-pointer",
               subTab === "secrets"
                 ? "bg-white text-brand-deep shadow-sm font-bold"
                 : "text-slate-600 hover:text-slate-900"
             ].join(" ")}
           >
-            🐚 Tesouros Regionais ({data.secretsCatalog?.length || 0})
+            Tesouros Regionais ({data.secretsCatalog?.length || 0})
           </button>
         </div>
       </div>
@@ -342,10 +342,11 @@ export function TabExperience360({
                         e.stopPropagation();
                         handleDeleteScene(idx);
                       }}
-                      className="p-1 text-rose-400 hover:text-rose-600 text-xs shrink-0"
+                      aria-label="Excluir cena"
+                      className="p-1 text-rose-400 hover:text-rose-600 shrink-0 cursor-pointer"
                       title="Excluir cena"
                     >
-                      ✕
+                      <CloseIcon className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 );
@@ -506,10 +507,10 @@ export function TabExperience360({
                     {currentHotspots.map((hotspot, hIdx) => {
                       const isSelected = selectedHotspotIndex === hIdx;
                       const typeIcons: Record<HotspotType, string> = {
-                        navigation: "🧭 Navegação",
-                        info: "📍 Info Cultural",
-                        tour: "🚤 Passeio de Lancha",
-                        secret: "🐚 Tesouro Regional"
+                        navigation: "Navegação",
+                        info: "Info Cultural",
+                        tour: "Passeio de Lancha",
+                        secret: "Tesouro Regional"
                       };
                       return (
                         <div
@@ -523,7 +524,7 @@ export function TabExperience360({
                           ].join(" ")}
                         >
                           <div className="min-w-0 flex-1">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-700 bg-cyan-100/70 px-2 py-0.5 rounded-md inline-block mb-1">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-brand-tide inline-block mb-1">
                               {typeIcons[hotspot.type] || hotspot.type}
                             </span>
                             <p className="text-xs font-bold text-slate-900 truncate">
@@ -539,10 +540,11 @@ export function TabExperience360({
                               e.stopPropagation();
                               handleDeleteHotspot(hIdx);
                             }}
-                            className="p-1 text-rose-400 hover:text-rose-600 text-xs shrink-0"
+                            aria-label="Remover ponto"
+                            className="p-1 text-rose-400 hover:text-rose-600 shrink-0 cursor-pointer"
                             title="Remover ponto"
                           >
-                            ✕
+                            <CloseIcon className="h-3.5 w-3.5" />
                           </button>
                         </div>
                       );
@@ -569,10 +571,10 @@ export function TabExperience360({
                           }
                           className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none"
                         >
-                          <option value="info">📍 Informação Cultural & Curiosidade</option>
-                          <option value="navigation">🧭 Navegação (Ir para outra cena)</option>
-                          <option value="tour">🚤 Passeio de Lancha & Reserva</option>
-                          <option value="secret">🐚 Tesouro Regional / Fauna & Flora</option>
+                          <option value="info">Informação Cultural & Curiosidade</option>
+                          <option value="navigation">Navegação (Ir para outra cena)</option>
+                          <option value="tour">Passeio de Lancha & Reserva</option>
+                          <option value="secret">Tesouro Regional / Fauna & Flora</option>
                         </select>
                       </div>
 
@@ -819,8 +821,8 @@ export function TabExperience360({
                           />
                           <input
                             type="text"
-                            placeholder="Ícone / Emoji (ex: 🐚)"
-                            value={currentHotspot.secretContent?.icon || "🐚"}
+                            placeholder="Sigla / Etiqueta curta (opcional)"
+                            value={currentHotspot.secretContent?.icon || ""}
                             onChange={(e) =>
                               handleUpdateCurrentHotspot("secretContent", {
                                 ...currentHotspot.secretContent,

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { createBooking } from "@/lib/booking-store";
+import { createBooking, updateBooking } from "@/lib/booking-store";
 import { sendTransactionalEmail } from "@/lib/admin-security";
+import { createInfinitePayCheckout } from "@/lib/infinitepay";
 
 export async function POST(request: Request) {
   try {
@@ -14,12 +15,12 @@ export async function POST(request: Request) {
     }
 
     const totalAmount = Number(body.totalAmount) || 3800;
-    const paidAmount = body.paymentMethod === "pix" ? Math.round(totalAmount / 2) : 0;
-    const remainingAmount = totalAmount - paidAmount;
-    const paymentStatus = paidAmount > 0 ? "pago_parcial" : "pendente";
+    // O pagamento online inicia como pendente até que o gateway confirme
+    const paymentStatus = "pendente";
+    const bookingCode = body.code || `EAI-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
     const newBooking = await createBooking({
-      code: body.code || `EAI-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
+      code: bookingCode,
       date: body.data,
       time: body.horario || "09:00h às 16:00h",
       tourTitle: body.roteiroNome,
@@ -41,28 +42,54 @@ export async function POST(request: Request) {
       includeSunset: Boolean(body.includeSunset),
       financial: {
         totalAmount,
-        paidAmount,
-        remainingAmount,
-        paymentMethod: body.paymentMethod === "pix" ? "PIX" : body.paymentMethod === "cartao" ? "Cartão de Crédito" : "WhatsApp",
+        paidAmount: 0,
+        remainingAmount: totalAmount,
+        paymentMethod:
+          body.paymentMethod === "pix"
+            ? "PIX"
+            : body.paymentMethod === "cartao"
+            ? "Cartão de Crédito"
+            : "WhatsApp",
         paymentStatus,
-        paidAt: paidAmount > 0 ? new Date().toISOString() : null
+        paidAt: null,
+        orderNsu: bookingCode
       },
       bookingStatus: "confirmado",
       notes: "Agendamento realizado diretamente pelo formulário online do site.",
       clientNotes: body.observacoes || ""
     });
 
+    let checkoutUrl: string | null = null;
+
+    // Se a forma de pagamento for online (PIX ou Cartão de Crédito), gera o checkout InfinitePay
+    if (body.paymentMethod === "pix" || body.paymentMethod === "cartao") {
+      const checkoutResult = await createInfinitePayCheckout(newBooking, {
+        chargeFull: Boolean(body.chargeFull)
+      });
+
+      if (checkoutResult?.checkoutUrl) {
+        checkoutUrl = checkoutResult.checkoutUrl;
+        await updateBooking(newBooking.id, {
+          financial: {
+            ...newBooking.financial,
+            checkoutUrl,
+            orderNsu: checkoutResult.orderNsu
+          }
+        });
+      }
+    }
+
     // Envia email de notificação de nova reserva para entreasilhasturismo@gmail.com
     sendTransactionalEmail({
       to: "entreasilhasturismo@gmail.com",
       replyTo: newBooking.client.email || undefined,
-      subject: `⛵ Nova Reserva no Site: ${newBooking.client.name} — ${newBooking.tourTitle}`,
-      text: `Nova reserva confirmada pelo site:\nCódigo: ${newBooking.code}\nCliente: ${newBooking.client.name}\nWhatsApp: ${newBooking.client.phone}\nData: ${newBooking.date} (${newBooking.time})\nRoteiro: ${newBooking.tourTitle}\nPassageiros: ${newBooking.guests.totalGuests}\nValor Total: R$ ${newBooking.financial.totalAmount}\nStatus: ${newBooking.financial.paymentStatus}`,
+      subject: `Nova Solicitação de Reserva: ${newBooking.client.name} — ${newBooking.tourTitle}`,
+      text: `Nova solicitação de reserva no site:\nCódigo: ${newBooking.code}\nCliente: ${newBooking.client.name}\nWhatsApp: ${newBooking.client.phone}\nData: ${newBooking.date} (${newBooking.time})\nRoteiro: ${newBooking.tourTitle}\nPassageiros: ${newBooking.guests.totalGuests}\nValor Total: R$ ${newBooking.financial.totalAmount}\nStatus: ${newBooking.financial.paymentStatus}\nLink Checkout: ${checkoutUrl || "N/A (WhatsApp)"}`,
       html: `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
           <div style="border-bottom: 2px solid #0284c7; padding-bottom: 12px; margin-bottom: 16px;">
-            <h2 style="color: #0b2244; margin: 0; font-size: 18px;">⛵ Nova Reserva Confirmada pelo Site!</h2>
-            <p style="color: #64748b; font-size: 12px; margin: 4px 0 0 0;">Um cliente realizou um agendamento online na Entre as Ilhas.</p>
+            <h2 style="color: #0b2244; margin: 0; font-size: 18px;">Nova Solicitação de Reserva</h2>
+            <p style="color: #64748b; font-size: 12px; margin: 4px 0 0 0;">Um cliente iniciou um agendamento online na Entre as Ilhas.</p>
           </div>
           <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
             <tr><td style="padding: 6px 0; color: #64748b; width: 140px;"><strong>Código da Reserva:</strong></td><td style="padding: 6px 0; color: #0284c7; font-weight: bold;">${newBooking.code}</td></tr>
@@ -73,7 +100,8 @@ export async function POST(request: Request) {
             <tr><td style="padding: 6px 0; color: #64748b;"><strong>Roteiro Escolhido:</strong></td><td style="padding: 6px 0; color: #0f172a;">${newBooking.tourTitle}</td></tr>
             <tr><td style="padding: 6px 0; color: #64748b;"><strong>Passageiros:</strong></td><td style="padding: 6px 0; color: #0f172a;">${newBooking.guests.adults} adultos + ${newBooking.guests.children} crianças (${newBooking.guests.totalGuests} total)</td></tr>
             <tr><td style="padding: 6px 0; color: #64748b;"><strong>Valor Total:</strong></td><td style="padding: 6px 0; color: #16a34a; font-weight: bold;">R$ ${newBooking.financial.totalAmount.toLocaleString("pt-BR")}</td></tr>
-            <tr><td style="padding: 6px 0; color: #64748b;"><strong>Pagamento:</strong></td><td style="padding: 6px 0; color: #0f172a;">${newBooking.financial.paymentMethod} (${newBooking.financial.paymentStatus})</td></tr>
+            <tr><td style="padding: 6px 0; color: #64748b;"><strong>Forma Escolhida:</strong></td><td style="padding: 6px 0; color: #0f172a;">${newBooking.financial.paymentMethod}</td></tr>
+            ${checkoutUrl ? `<tr><td style="padding: 6px 0; color: #64748b;"><strong>Link Gateway:</strong></td><td style="padding: 6px 0;"><a href="${checkoutUrl}" style="color: #0284c7; text-decoration: underline; font-size: 12px;" target="_blank" rel="noopener noreferrer">Abrir Checkout InfinitePay ↗</a></td></tr>` : ""}
           </table>
           ${newBooking.clientNotes ? `<div style="margin-top: 16px; padding: 12px; background: #f8fafc; border-radius: 8px; border-left: 4px solid #0284c7;"><strong style="font-size: 13px;">Observações do Cliente:</strong><p style="margin: 4px 0 0 0; font-size: 13px; color: #334155;">${newBooking.clientNotes}</p></div>` : ""}
           <p style="margin-top: 24px; font-size: 11px; color: #94a3b8; text-align: center;">Entre as Ilhas • Gestão Náutica & Reservas</p>
@@ -83,9 +111,11 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      booking: newBooking
+      booking: newBooking,
+      checkoutUrl
     });
-  } catch {
+  } catch (error) {
+    console.error("Erro ao criar reserva:", error);
     return NextResponse.json(
       { error: "Erro ao processar reserva pública." },
       { status: 500 }

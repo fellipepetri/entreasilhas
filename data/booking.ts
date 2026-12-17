@@ -221,30 +221,30 @@ export const LUNCH_PREFERENCES: LunchPreferenceOption[] = [
 export const PAYMENT_METHODS: PaymentMethodOption[] = [
   {
     id: "pix",
-    title: "PIX Instantâneo (Sinal 50% + Saldo no Embarque)",
-    subtitle: "Método mais rápido e preferido pelos clientes",
+    title: "PIX Instantâneo (Sinal 50% via InfinitePay)",
+    subtitle: "Aprovação imediata e sem taxas",
     description:
-      "Garanta a data e a lancha reservada imediatamente pagando 50% do valor do charter via PIX. Os 50% restantes são quitados com tranquilidade no dia do passeio, antes do embarque.",
-    badge: "Mais Utilizado",
+      "Garanta a data e a lancha reservada imediatamente pagando 50% do valor do charter via PIX seguro da InfinitePay. Os 50% restantes são quitados com tranquilidade no dia do passeio, antes do embarque.",
+    badge: "Mais Rápido",
     icon: "⚡",
     details: [
-      "Confirmação instantânea da lancha na data escolhida",
-      "Emissão de recibo de reserva oficial em instantes",
+      "Confirmação instantânea e automática pelo gateway InfinitePay",
+      "Geração de QR Code dinâmico com taxa zero",
       "Restante de 50% pago apenas no dia do embarque (via PIX ou Cartão)"
     ]
   },
   {
     id: "cartao",
-    title: "Cartão de Crédito (Parcelado em até 12x)",
-    subtitle: "Segurança e flexibilidade de parcelamento",
+    title: "Cartão de Crédito (Parcelado em até 12x via InfinitePay)",
+    subtitle: "Checkout seguro com antifraude",
     description:
-      "Pague a sua reserva no cartão de crédito via link de pagamento seguro, com possibilidade de parcelamento em até 12 vezes para facilitar o planejamento do grupo.",
+      "Pague a sua reserva no cartão de crédito via checkout seguro da InfinitePay, com possibilidade de parcelamento em até 12 vezes para facilitar o planejamento do grupo.",
     badge: "Até 12x",
     icon: "💳",
     details: [
-      "Link de pagamento seguro gerado com antifraude",
-      "Parcelamento flexível para dividir com o grupo",
-      "Confirmação automática da reserva"
+      "Link de checkout oficial e seguro com proteção antifraude",
+      "Parcelamento flexível em até 12 vezes para dividir com o grupo",
+      "Confirmação automática da reserva logo após aprovação"
     ]
   },
   {

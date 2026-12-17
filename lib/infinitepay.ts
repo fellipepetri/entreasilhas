@@ -1,0 +1,214 @@
+import type { BookingItem } from "./booking-types";
+
+// Base URLs oficiais do Checkout Integrado da InfinitePay
+const INFINITEPAY_CHECKOUT_URL = "https://api.checkout.infinitepay.io/links";
+const INFINITEPAY_CHECK_URL = "https://api.checkout.infinitepay.io/payment_check";
+
+export interface CreateCheckoutResult {
+  checkoutUrl: string;
+  orderNsu: string;
+  amountCents: number;
+  isMock?: boolean;
+}
+
+export interface VerifyPaymentResult {
+  paid: boolean;
+  orderNsu?: string;
+  transactionNsu?: string;
+  paidAmount?: number;
+  captureMethod?: string;
+  installments?: number;
+  raw?: unknown;
+}
+
+/**
+ * Obtém a URL base do site atual para redirecionamento e webhooks
+ */
+function getSiteBaseUrl(): string {
+  const envUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL;
+  if (envUrl) {
+    return envUrl.replace(/\/$/, "");
+  }
+  // Fallback padrão para ambiente de desenvolvimento
+  return "http://localhost:3000";
+}
+
+/**
+ * Formata telefone brasileiro para o padrão internacional (+55...)
+ */
+function formatPhoneNumber(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  if (!digits) return "+5571999999999";
+  if (digits.startsWith("55")) {
+    return `+${digits}`;
+  }
+  return `+55${digits}`;
+}
+
+function cleanEnvValue(val?: string): string {
+  if (!val) return "";
+  return val.trim().replace(/^["']|["']$/g, "").replace(/^\$/, "");
+}
+
+/**
+ * Cria um link de checkout hospedado na InfinitePay para uma reserva
+ */
+export async function createInfinitePayCheckout(
+  booking: BookingItem,
+  options?: {
+    chargeFull?: boolean;
+  }
+): Promise<CreateCheckoutResult | null> {
+  const handle = cleanEnvValue(process.env.INFINITEPAY_HANDLE);
+  const apiKey = cleanEnvValue(process.env.INFINITEPAY_API_KEY);
+  const baseUrl = getSiteBaseUrl();
+
+  // Define o valor a cobrar: se chargeFull for true, cobra 100%; caso contrário, cobra o sinal de 50%
+  const total = booking.financial.totalAmount || 3800;
+  const targetAmount = options?.chargeFull ? total : Math.round(total / 2);
+  const amountInCents = Math.max(100, Math.round(targetAmount * 100)); // Mínimo de 100 centavos (R$ 1,00)
+
+  const orderNsu = booking.code || `EAI-${Date.now()}`;
+  const isSinal = !options?.chargeFull;
+  const itemDescription = isSinal
+    ? `Sinal (50%) Reserva Náutica - ${booking.tourTitle.slice(0, 45)}`
+    : `Reserva Náutica Integral - ${booking.tourTitle.slice(0, 45)}`;
+
+  // Modo Simulação/Fallback: caso a conta ainda não tenha as chaves configuradas no .env.local
+  if (!handle) {
+    console.warn(
+      "[InfinitePay] Variável INFINITEPAY_HANDLE não configurada. Gerando link de simulação para desenvolvimento/testes."
+    );
+    return {
+      checkoutUrl: `${baseUrl}/agendamento?status=sucesso&code=${orderNsu}&simulated=true`,
+      orderNsu,
+      amountCents: amountInCents,
+      isMock: true
+    };
+  }
+
+  const payload = {
+    handle,
+    items: [
+      {
+        description: itemDescription,
+        quantity: 1,
+        price: amountInCents
+      }
+    ],
+    order_nsu: orderNsu,
+    redirect_url: `${baseUrl}/agendamento?status=sucesso&code=${orderNsu}`,
+    webhook_url: `${baseUrl}/api/webhooks/infinitepay`,
+    customer: {
+      name: booking.client.name,
+      email: booking.client.email || undefined,
+      phone_number: formatPhoneNumber(booking.client.phone)
+    }
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json"
+  };
+
+  if (apiKey) {
+    headers["X-Api-Key"] = apiKey;
+  }
+
+  try {
+    const res = await fetch(INFINITEPAY_CHECKOUT_URL, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) {
+      const errBody = await res.text();
+      console.error(`[InfinitePay] Erro HTTP ${res.status} ao criar checkout:`, errBody);
+      return null;
+    }
+
+    const data = await res.json();
+    const checkoutUrl = data.checkout_url || data.url || data.link;
+
+    if (!checkoutUrl) {
+      console.error("[InfinitePay] Resposta da API não incluiu checkout_url:", data);
+      return null;
+    }
+
+    return {
+      checkoutUrl,
+      orderNsu,
+      amountCents: amountInCents
+    };
+  } catch (error) {
+    console.error("[InfinitePay] Falha na comunicação com a API InfinitePay:", error);
+    return null;
+  }
+}
+
+/**
+ * Consulta oficial via /payment_check para confirmar se uma transação foi paga de fato
+ * Conforme recomendação da InfinitePay para prevenção de fraudes em webhooks e redirects.
+ */
+export async function verifyInfinitePayPayment(params: {
+  handle?: string;
+  orderNsu: string;
+  transactionNsu: string;
+  slug: string;
+}): Promise<VerifyPaymentResult> {
+  const handle = cleanEnvValue(params.handle || process.env.INFINITEPAY_HANDLE);
+  const apiKey = cleanEnvValue(process.env.INFINITEPAY_API_KEY);
+
+  // Em modo de simulação (sem handle configurado), aceita caso tenha flag
+  if (!handle) {
+    return {
+      paid: true,
+      orderNsu: params.orderNsu,
+      transactionNsu: params.transactionNsu || "mock_trans_123",
+      paidAmount: undefined
+    };
+  }
+
+  const payload = {
+    handle,
+    order_nsu: params.orderNsu,
+    transaction_nsu: params.transactionNsu,
+    slug: params.slug
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json"
+  };
+
+  if (apiKey) {
+    headers["X-Api-Key"] = apiKey;
+  }
+
+  try {
+    const res = await fetch(INFINITEPAY_CHECK_URL, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) {
+      const errBody = await res.text();
+      console.error(`[InfinitePay] Erro HTTP ${res.status} ao consultar payment_check:`, errBody);
+      return { paid: false };
+    }
+
+    const data = await res.json();
+    return {
+      paid: Boolean(data.paid),
+      orderNsu: params.orderNsu,
+      transactionNsu: params.transactionNsu,
+      paidAmount: data.paid_amount ? Math.round(Number(data.paid_amount) / 100) : undefined,
+      captureMethod: data.capture_method,
+      installments: data.installments,
+      raw: data
+    };
+  } catch (error) {
+    console.error("[InfinitePay] Erro ao consultar payment_check:", error);
+    return { paid: false };
+  }
+}

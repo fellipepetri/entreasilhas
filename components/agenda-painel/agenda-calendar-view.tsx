@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { BookingItem, BlockedDate } from "@/lib/booking-types";
+import { CalendarIcon, LockIcon, UsersIcon } from "@/components/ui/icons";
 
 interface AgendaCalendarViewProps {
   bookings: BookingItem[];
@@ -119,7 +120,7 @@ export function AgendaCalendarView({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5">
         <div>
           <h2 className="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2.5">
-            <span>📅</span>
+            <CalendarIcon className="h-5 w-5 text-brand-sea shrink-0" />
             <span>
               {MONTH_NAMES[currentMonth]} de {currentYear}
             </span>
@@ -213,7 +214,7 @@ export function AgendaCalendarView({
                 {/* Status Rápido no topo */}
                 {blocked ? (
                   <span className="text-[10px] font-bold text-rose-400 uppercase tracking-wider">
-                    🚫 Bloqueado
+                    Bloqueado
                   </span>
                 ) : dayBookings.length > 0 ? (
                   <span className="text-[10px] font-bold text-slate-400">
@@ -272,8 +273,9 @@ export function AgendaCalendarView({
                     >
                       {/* Nome do Cliente */}
                       <div className="flex items-center justify-between gap-1">
-                        <span className="font-bold text-xs truncate text-white">
-                          👤 {bk.client.name.split(" ")[0]} {bk.client.name.split(" ")[1]?.[0] || ""}.
+                        <span className="font-bold text-xs truncate text-white inline-flex items-center gap-1">
+                          <UsersIcon className="h-3 w-3 text-white/70 shrink-0" />
+                          <span className="truncate">{bk.client.name.split(" ")[0]} {bk.client.name.split(" ")[1]?.[0] || ""}.</span>
                         </span>
                         <span className="text-[10px] shrink-0 font-mono opacity-80">
                           {bk.guests.totalGuests}p
@@ -283,13 +285,13 @@ export function AgendaCalendarView({
                       {/* Tag de Status de Pagamento / Realizado */}
                       <div className="mt-1 flex items-center justify-between text-[10px]">
                         {isRealized ? (
-                          <span className="font-semibold text-blue-300">✓ Realizado</span>
+                          <span className="font-semibold text-blue-300">Realizado</span>
                         ) : isFull ? (
-                          <span className="font-bold text-emerald-300">✅ 100% Pago</span>
+                          <span className="font-bold text-emerald-300">100% Pago</span>
                         ) : isPartial ? (
-                          <span className="font-bold text-amber-300">🪙 50% Pago</span>
+                          <span className="font-bold text-amber-300">50% Pago</span>
                         ) : (
-                          <span className="font-bold text-rose-300">⏳ Falta Pagar</span>
+                          <span className="font-bold text-rose-300">Falta Pagar</span>
                         )}
 
                         <span className="text-[9px] text-slate-400 hidden sm:inline truncate max-w-[60px]">
@@ -314,10 +316,11 @@ export function AgendaCalendarView({
                     <button
                       type="button"
                       onClick={() => onToggleBlockDate(slot.dateStr)}
-                      className="px-1.5 rounded-lg bg-white/10 hover:bg-rose-500 hover:text-white text-slate-400 text-[10px] font-semibold py-1 transition cursor-pointer"
+                      className="px-1.5 rounded-lg bg-white/10 hover:bg-rose-500 hover:text-white text-slate-400 text-[10px] font-semibold py-1 transition cursor-pointer inline-flex items-center justify-center"
                       title="Bloquear data para manutenção"
+                      aria-label="Bloquear data para manutenção"
                     >
-                      🔒
+                      <LockIcon className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 ) : null}

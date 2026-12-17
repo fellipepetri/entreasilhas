@@ -127,20 +127,19 @@ export function MaintenanceGuard({
             ref={setBannerElement}
             role="status"
             aria-live="polite"
-            className="fixed top-0 inset-x-0 z-[9999] bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-slate-950 font-semibold px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2 shadow-xl border-b border-amber-600/80"
+            className="fixed top-0 inset-x-0 z-[9999] bg-amber-400 text-slate-950 font-semibold px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2 shadow-md border-b border-amber-500"
           >
             <div className="flex items-center gap-2 max-w-full">
-              <span className="text-base shrink-0">🚧</span>
+              <span className="inline-block h-2 w-2 rounded-full bg-slate-950 shrink-0" />
               <span className="leading-snug">
                 <strong>Modo Em Construção ATIVO:</strong> O público está visualizando a página de manutenção. Você tem permissão de administrador para navegar no site.
               </span>
             </div>
             <Link
               href="/admin-painel"
-              className="inline-flex shrink-0 items-center gap-1.5 bg-slate-950 hover:bg-slate-900 text-white px-3.5 py-1.5 rounded-full text-[11px] font-bold transition shadow-sm"
+              className="inline-flex shrink-0 items-center gap-1.5 bg-slate-950 hover:bg-slate-900 text-white px-3.5 py-1.5 rounded-full text-[11px] font-bold transition"
             >
               <span>Gerenciar no Painel</span>
-              <span>⚙️</span>
             </Link>
           </aside>
           <div

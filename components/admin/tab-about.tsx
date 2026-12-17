@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { AboutSectionData, AboutCard } from "@/lib/content-types";
+import { CloseIcon } from "@/components/ui/icons";
 import { ImageUploader } from "./image-uploader";
 
 interface TabAboutProps {
@@ -61,7 +62,7 @@ export function TabAbout({
       ...(data.cards || []),
       {
         id: `card-${Date.now()}`,
-        icon: "✨",
+        icon: "",
         title: "Novo Diferencial",
         description: "Descreva este diferencial náutico ou serviço oferecido."
       }
@@ -86,7 +87,6 @@ export function TabAbout({
           isEnabled !== false ? "border-emerald-200 bg-emerald-50/70" : "border-slate-200 bg-slate-100"
         }`}>
           <div className="flex items-center gap-3">
-            <span className="text-xl">ℹ️</span>
             <div>
               <p className="text-xs sm:text-sm font-bold text-slate-900">
                 Status da Seção Sobre no Site:{" "}
@@ -137,25 +137,25 @@ export function TabAbout({
             type="button"
             onClick={() => setSubTab("home")}
             className={[
-              "px-3 py-1.5 rounded-lg transition",
+              "px-3 py-1.5 rounded-lg transition cursor-pointer",
               subTab === "home"
                 ? "bg-white text-brand-deep shadow-sm font-bold"
                 : "text-slate-600 hover:text-slate-900"
             ].join(" ")}
           >
-            🏠 Seção da Home
+            Seção da Home
           </button>
           <button
             type="button"
             onClick={() => setSubTab("page")}
             className={[
-              "px-3 py-1.5 rounded-lg transition",
+              "px-3 py-1.5 rounded-lg transition cursor-pointer",
               subTab === "page"
                 ? "bg-white text-brand-deep shadow-sm font-bold"
                 : "text-slate-600 hover:text-slate-900"
             ].join(" ")}
           >
-            📄 Página Completa (/sobre)
+            Página Completa (/sobre)
           </button>
         </div>
       </div>
@@ -243,9 +243,10 @@ export function TabAbout({
                     <button
                       type="button"
                       onClick={() => handleDeleteStat(sIdx)}
-                      className="text-xs text-rose-500 hover:text-rose-700"
+                      aria-label="Excluir contador"
+                      className="text-rose-500 hover:text-rose-700 cursor-pointer"
                     >
-                      ✕
+                      <CloseIcon className="h-3.5 w-3.5" />
                     </button>
                   </div>
                   <input
@@ -372,22 +373,23 @@ export function TabAbout({
                     <button
                       type="button"
                       onClick={() => handleDeleteCard(cIdx)}
-                      className="text-xs text-rose-500 hover:text-rose-700 font-bold"
+                      className="inline-flex items-center gap-1 text-xs text-rose-500 hover:text-rose-700 font-bold cursor-pointer"
                     >
-                      Remover Cartão ✕
+                      <span>Remover Cartão</span>
+                      <CloseIcon className="h-3.5 w-3.5" />
                     </button>
                   </div>
 
                   <div className="grid gap-3 sm:grid-cols-4">
                     <div className="sm:col-span-1">
                       <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                        Ícone (Emoji)
+                        Símbolo curto (opcional)
                       </label>
                       <input
                         type="text"
                         value={card.icon}
                         onChange={(e) => handleUpdateCard(cIdx, "icon", e.target.value)}
-                        placeholder="Ex: 🚤, 🌴, ⚓"
+                        placeholder="Opcional"
                         className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-center text-slate-900 focus:border-brand-sea focus:outline-none"
                       />
                     </div>
