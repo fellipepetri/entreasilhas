@@ -106,6 +106,18 @@ function BookmarkIcon({ filled, className = "w-6 h-6" }: { filled?: boolean; cla
   );
 }
 
+function getInstagramEmbedUrl(permalink: string): string | null {
+  try {
+    const parsed = new URL(permalink);
+    if (!parsed.hostname.includes("instagram.com")) return null;
+    const match = parsed.pathname.match(/^\/(p|reel|tv)\/([^/]+)/i);
+    if (!match) return null;
+    return `https://www.instagram.com/${match[1].toLowerCase()}/${match[2]}/embed/`;
+  } catch {
+    return null;
+  }
+}
+
 function renderFormattedCaption(text: string) {
   const parts = text.split(/(\s+)/);
   return parts.map((part, i) => {
@@ -234,6 +246,7 @@ export function InstagramModal({
   const whatsappUrl = `https://wa.me/5571992517302?text=${encodeURIComponent(
     `Olá! Vi a publicação de vocês no Instagram (${post.location}) e gostaria de mais informações sobre os passeios de lancha!`
   )}`;
+  const embedUrl = post.mediaType === "VIDEO" && !post.videoUrl ? getInstagramEmbedUrl(post.permalink) : null;
 
   return (
     <div
@@ -295,13 +308,24 @@ export function InstagramModal({
         >
           {post.mediaType === "VIDEO" && post.videoUrl ? (
             <video
+              key={post.id}
               src={post.videoUrl}
               poster={post.image}
               controls
               autoPlay
+              muted
               loop
               playsInline
               className="w-full h-full object-contain"
+            />
+          ) : embedUrl ? (
+            <iframe
+              key={post.id}
+              src={embedUrl}
+              title={post.caption ? post.caption.slice(0, 80) : `Reel de @${profile.username}`}
+              className="w-full h-full border-0 bg-black"
+              allow="autoplay; encrypted-media; picture-in-picture; web-share"
+              allowFullScreen
             />
           ) : (
             <Image

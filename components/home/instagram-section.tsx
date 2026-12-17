@@ -82,6 +82,7 @@ export function InstagramSection({ data }: InstagramSectionProps = {}) {
     posts?: InstagramPost[];
   } | null>(null);
   const [selectedPostIndex, setSelectedPostIndex] = useState<number | null>(null);
+  const [failedVideoIds, setFailedVideoIds] = useState<Record<string, boolean>>({});
 
   const profile = liveFeed?.profile || data?.profile || INSTAGRAM_PROFILE;
   const visiblePosts = (
@@ -221,15 +222,32 @@ export function InstagramSection({ data }: InstagramSectionProps = {}) {
               onClick={() => setSelectedPostIndex(index)}
               className="group flex flex-col justify-between cursor-pointer"
             >
-              {/* Moldura da Foto */}
+              {/* Moldura da Mídia */}
               <div className="relative aspect-square overflow-hidden rounded-2xl bg-slate-100 border border-slate-200/70">
-                <Image
-                  src={post.image}
-                  alt={post.caption ? post.caption.slice(0, 80) : `Publicação de @${profile.username}`}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                />
+                {post.mediaType === "VIDEO" && post.videoUrl && !failedVideoIds[post.id] ? (
+                  <video
+                    key={post.id}
+                    src={post.videoUrl}
+                    poster={post.image}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                    onError={() =>
+                      setFailedVideoIds((prev) => ({ ...prev, [post.id]: true }))
+                    }
+                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 pointer-events-none"
+                  />
+                ) : (
+                  <Image
+                    src={post.image}
+                    alt={post.caption ? post.caption.slice(0, 80) : `Publicação de @${profile.username}`}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  />
+                )}
 
                 {/* Indicador discreto apenas quando for vídeo */}
                 {post.mediaType === "VIDEO" && (
