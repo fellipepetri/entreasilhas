@@ -124,6 +124,17 @@ function InstagramPostCard({
       onMouseEnter={() => {
         if (hasPlayableVideo) {
           setIsHovered(true);
+          const video = videoRef.current;
+          if (video && !isModalOpen) {
+            video.muted = true;
+            video.defaultMuted = true;
+            void video.play().catch(() => {});
+          }
+        }
+      }}
+      onMouseMove={() => {
+        if (hasPlayableVideo && !isHovered) {
+          setIsHovered(true);
         }
       }}
       onMouseLeave={() => {
@@ -149,9 +160,9 @@ function InstagramPostCard({
             muted
             loop
             playsInline
-            preload="metadata"
+            preload="auto"
             onError={() => onVideoError(post.id)}
-            className={`absolute inset-0 z-[5] w-full h-full object-cover transition-opacity duration-200 pointer-events-none ${
+            className={`absolute inset-0 z-[5] w-full h-full object-cover transition-all duration-700 ease-out group-hover:scale-105 pointer-events-none ${
               isHovered && !isModalOpen ? "opacity-100" : "opacity-0"
             }`}
           />
