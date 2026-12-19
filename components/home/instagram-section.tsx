@@ -82,6 +82,7 @@ export function InstagramSection({ data }: InstagramSectionProps = {}) {
     posts?: InstagramPost[];
   } | null>(null);
   const [selectedPostIndex, setSelectedPostIndex] = useState<number | null>(null);
+  const [hoveredPostId, setHoveredPostId] = useState<string | null>(null);
   const [failedVideoIds, setFailedVideoIds] = useState<Record<string, boolean>>({});
 
   const profile = liveFeed?.profile || data?.profile || INSTAGRAM_PROFILE;
@@ -216,30 +217,33 @@ export function InstagramSection({ data }: InstagramSectionProps = {}) {
 
         {/* Grid Responsivo de Publicações */}
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {visiblePosts.map((post, index) => (
-            <article
-              key={post.id}
-              onClick={() => setSelectedPostIndex(index)}
-              className="group flex flex-col justify-between cursor-pointer"
-            >
-              {/* Moldura da Mídia */}
-              <div className="relative aspect-square overflow-hidden rounded-2xl bg-slate-100 border border-slate-200/70">
-                {post.mediaType === "VIDEO" && post.videoUrl && !failedVideoIds[post.id] ? (
-                  <video
-                    key={post.id}
-                    src={post.videoUrl}
-                    poster={post.image}
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    preload="metadata"
-                    onError={() =>
-                      setFailedVideoIds((prev) => ({ ...prev, [post.id]: true }))
-                    }
-                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 pointer-events-none"
-                  />
-                ) : (
+          {visiblePosts.map((post, index) => {
+            const canPlayHoverVideo =
+              post.mediaType === "VIDEO" &&
+              Boolean(post.videoUrl) &&
+              !failedVideoIds[post.id] &&
+              hoveredPostId === post.id &&
+              selectedPostIndex === null;
+
+            return (
+              <article
+                key={post.id}
+                onClick={() => {
+                  setHoveredPostId(null);
+                  setSelectedPostIndex(index);
+                }}
+                onMouseEnter={() => {
+                  if (post.mediaType === "VIDEO" && post.videoUrl && !failedVideoIds[post.id]) {
+                    setHoveredPostId(post.id);
+                  }
+                }}
+                onMouseLeave={() => {
+                  setHoveredPostId((prev) => (prev === post.id ? null : prev));
+                }}
+                className="group flex flex-col justify-between cursor-pointer"
+              >
+                {/* Moldura da Mídia */}
+                <div className="relative aspect-square overflow-hidden rounded-2xl bg-slate-100 border border-slate-200/70">
                   <Image
                     src={post.image}
                     alt={post.caption ? post.caption.slice(0, 80) : `Publicação de @${profile.username}`}
@@ -247,78 +251,96 @@ export function InstagramSection({ data }: InstagramSectionProps = {}) {
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />
-                )}
 
-                {/* Indicador discreto apenas quando for vídeo */}
-                {post.mediaType === "VIDEO" && (
-                  <div className="absolute top-3 right-3 z-10 flex items-center gap-1 rounded-full bg-slate-950/70 px-2.5 py-1 text-[11px] font-semibold text-white">
-                    <FilmIcon className="w-3.5 h-3.5" />
-                    <span>Reels</span>
+                  {canPlayHoverVideo && (
+                    <video
+                      key={post.id}
+                      src={post.videoUrl}
+                      poster={post.image}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="auto"
+                      onError={() =>
+                        setFailedVideoIds((prev) => ({ ...prev, [post.id]: true }))
+                      }
+                      className="absolute inset-0 z-[5] w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 pointer-events-none"
+                    />
+                  )}
+
+                  {/* Indicador discreto apenas quando for vídeo */}
+                  {post.mediaType === "VIDEO" && (
+                    <div className="absolute top-3 right-3 z-10 flex items-center gap-1 rounded-full bg-slate-950/70 px-2.5 py-1 text-[11px] font-semibold text-white">
+                      <FilmIcon className="w-3.5 h-3.5" />
+                      <span>Reels</span>
+                    </div>
+                  )}
+
+                  {/* Overlay ao passar o mouse */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-5 text-white z-20">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-4 font-semibold text-sm">
+                        <span className="flex items-center gap-1.5 text-white">
+                          <HeartIcon className="w-4 h-4" />
+                          {post.likes.toLocaleString("pt-BR")}
+                        </span>
+                        <span className="flex items-center gap-1.5 text-cyan-200">
+                          <CommentIcon className="w-4 h-4" />
+                          {post.comments.toLocaleString("pt-BR")}
+                        </span>
+                      </div>
+
+                      <a
+                        href={post.permalink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition"
+                        title="Abrir no Instagram"
+                        aria-label="Abrir no Instagram"
+                      >
+                        <ArrowUpRightIcon className="w-4 h-4" />
+                      </a>
+                    </div>
                   </div>
-                )}
+                </div>
 
-                {/* Overlay ao passar o mouse */}
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-5 text-white z-20">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-4 font-semibold text-sm">
-                      <span className="flex items-center gap-1.5 text-white">
-                        <HeartIcon className="w-4 h-4" />
-                        {post.likes.toLocaleString("pt-BR")}
-                      </span>
-                      <span className="flex items-center gap-1.5 text-cyan-200">
-                        <CommentIcon className="w-4 h-4" />
-                        {post.comments.toLocaleString("pt-BR")}
-                      </span>
+                {/* Informações e Legenda */}
+                <div className="mt-4 flex flex-col justify-between flex-1">
+                  <div>
+                    <div className="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+                      <span className="font-semibold text-brand-deep">@{profile.username}</span>
+                      <span className="text-[11px] text-slate-500">{post.date}</span>
                     </div>
 
-                    <a
-                      href={post.permalink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition"
-                      title="Abrir no Instagram"
-                      aria-label="Abrir no Instagram"
+                    <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed line-clamp-3">
+                      {renderCaptionWithHashtags(post.caption)}
+                    </p>
+                  </div>
+
+                  <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 truncate max-w-[175px]">
+                      <MapPinIcon className="w-3.5 h-3.5 text-brand-sea shrink-0" />
+                      <span className="truncate">{post.location}</span>
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setHoveredPostId(null);
+                        setSelectedPostIndex(index);
+                      }}
+                      className="font-bold text-brand-sea hover:text-brand-deep transition cursor-pointer"
                     >
-                      <ArrowUpRightIcon className="w-4 h-4" />
-                    </a>
+                      Ver publicação
+                    </button>
                   </div>
                 </div>
-              </div>
-
-              {/* Informações e Legenda */}
-              <div className="mt-4 flex flex-col justify-between flex-1">
-                <div>
-                  <div className="flex items-center justify-between text-xs text-slate-500 mb-1.5">
-                    <span className="font-semibold text-brand-deep">@{profile.username}</span>
-                    <span className="text-[11px] text-slate-500">{post.date}</span>
-                  </div>
-
-                  <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed line-clamp-3">
-                    {renderCaptionWithHashtags(post.caption)}
-                  </p>
-                </div>
-
-                <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 truncate max-w-[175px]">
-                    <MapPinIcon className="w-3.5 h-3.5 text-brand-sea shrink-0" />
-                    <span className="truncate">{post.location}</span>
-                  </span>
-
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedPostIndex(index);
-                    }}
-                    className="font-bold text-brand-sea hover:text-brand-deep transition cursor-pointer"
-                  >
-                    Ver publicação
-                  </button>
-                </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
 
         {/* Faixa Inferior de Engajamento */}

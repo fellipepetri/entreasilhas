@@ -106,18 +106,6 @@ function BookmarkIcon({ filled, className = "w-6 h-6" }: { filled?: boolean; cla
   );
 }
 
-function getInstagramEmbedUrl(permalink: string): string | null {
-  try {
-    const parsed = new URL(permalink);
-    if (!parsed.hostname.includes("instagram.com")) return null;
-    const match = parsed.pathname.match(/^\/(p|reel|tv)\/([^/]+)/i);
-    if (!match) return null;
-    return `https://www.instagram.com/${match[1].toLowerCase()}/${match[2]}/embed/`;
-  } catch {
-    return null;
-  }
-}
-
 function renderFormattedCaption(text: string) {
   const parts = text.split(/(\s+)/);
   return parts.map((part, i) => {
@@ -152,6 +140,7 @@ export function InstagramModal({
   const [likesCount, setLikesCount] = useState(post.likes);
   const [isSaved, setIsSaved] = useState(false);
   const [copyFeedback, setCopyFeedback] = useState(false);
+  const [videoLoadFailed, setVideoLoadFailed] = useState(false);
 
   const [prevPostId, setPrevPostId] = useState(post.id);
   if (post.id !== prevPostId) {
@@ -160,6 +149,7 @@ export function InstagramModal({
     setLikesCount(post.likes);
     setIsSaved(false);
     setCopyFeedback(false);
+    setVideoLoadFailed(false);
   }
 
   // Teclas de atalho: Escape (fechar), ArrowLeft (anterior), ArrowRight (próximo)
@@ -246,7 +236,8 @@ export function InstagramModal({
   const whatsappUrl = `https://wa.me/5571992517302?text=${encodeURIComponent(
     `Olá! Vi a publicação de vocês no Instagram (${post.location}) e gostaria de mais informações sobre os passeios de lancha!`
   )}`;
-  const embedUrl = post.mediaType === "VIDEO" && !post.videoUrl ? getInstagramEmbedUrl(post.permalink) : null;
+  const hasPlayableVideo = post.mediaType === "VIDEO" && Boolean(post.videoUrl) && !videoLoadFailed;
+  const isAudioRestrictedVideo = post.mediaType === "VIDEO" && !hasPlayableVideo;
 
   return (
     <div
@@ -306,7 +297,7 @@ export function InstagramModal({
           onTouchEnd={handleTouchEnd}
           className="relative flex-1 lg:max-w-[58%] h-[38vh] sm:h-[45vh] lg:h-full bg-black flex items-center justify-center overflow-hidden"
         >
-          {post.mediaType === "VIDEO" && post.videoUrl ? (
+          {hasPlayableVideo ? (
             <video
               key={post.id}
               src={post.videoUrl}
@@ -316,26 +307,37 @@ export function InstagramModal({
               muted
               loop
               playsInline
+              onError={() => setVideoLoadFailed(true)}
               className="w-full h-full object-contain"
             />
-          ) : embedUrl ? (
-            <iframe
-              key={post.id}
-              src={embedUrl}
-              title={post.caption ? post.caption.slice(0, 80) : `Reel de @${profile.username}`}
-              className="w-full h-full border-0 bg-black"
-              allow="autoplay; encrypted-media; picture-in-picture; web-share"
-              allowFullScreen
-            />
           ) : (
-            <Image
-              src={post.image}
-              alt={post.caption ? post.caption.slice(0, 80) : `Publicação de @${profile.username}`}
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 60vw"
-              className="object-contain"
-            />
+            <>
+              <Image
+                src={post.image}
+                alt={post.caption ? post.caption.slice(0, 80) : `Publicação de @${profile.username}`}
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 60vw"
+                className="object-contain"
+              />
+
+              {isAudioRestrictedVideo && (
+                <div className="absolute inset-x-3 bottom-3 z-20 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl bg-slate-950/85 border border-white/15 px-3.5 py-2.5 text-white">
+                  <p className="text-[11px] leading-snug text-slate-200">
+                    Reprodução externa bloqueada pelo Instagram (áudio licenciado).
+                  </p>
+                  <a
+                    href={post.permalink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-white text-brand-deep hover:bg-slate-100 px-3 py-1.5 text-[11px] font-bold shrink-0 transition"
+                  >
+                    <span>Assistir no Instagram</span>
+                    <ArrowUpRightIcon className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              )}
+            </>
           )}
 
           {/* Indicador discreto de mídia */}
