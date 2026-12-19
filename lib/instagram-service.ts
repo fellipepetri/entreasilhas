@@ -40,16 +40,27 @@ interface MetaErrorPayload {
 }
 
 interface StoredInstagramAuth {
-  accessToken: string;
-  updatedAt: string;
+  accessToken?: string;
+  updatedAt?: string;
   lastRefreshedAt?: string;
   igUserId?: string;
   username?: string;
+  videoOverrides?: Record<string, string>;
+}
+
+export interface InstagramVideoPostInfo {
+  id: string;
+  permalink: string;
+  caption: string;
+  thumbnail: string;
+  hasMetaVideo: boolean;
+  overrideVideoUrl: string;
 }
 
 export interface InstagramFeedResult {
   profile: InstagramProfile;
   posts: InstagramPost[];
+  videoPosts?: InstagramVideoPostInfo[];
   isLive: boolean;
   source: "live_meta_api" | "curated" | "curated_fallback";
   lastSyncAt: string;
@@ -68,6 +79,7 @@ export interface InstagramStatusSummary {
   errorCode?: number;
   errorMessage?: string;
   isSessionInvalid: boolean;
+  videoPosts: InstagramVideoPostInfo[];
 }
 
 const AUTH_FILE_PATH = path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "instagram-auth.json");
@@ -133,10 +145,14 @@ function readStoredAuth(): StoredInstagramAuth | null {
     if (!fs.existsSync(AUTH_FILE_PATH)) return null;
     const raw = fs.readFileSync(AUTH_FILE_PATH, "utf-8");
     const parsed = JSON.parse(raw) as StoredInstagramAuth;
-    if (parsed && typeof parsed.accessToken === "string" && parsed.accessToken.trim()) {
+    if (parsed && typeof parsed === "object") {
       return {
         ...parsed,
-        accessToken: parsed.accessToken.trim()
+        accessToken: typeof parsed.accessToken === "string" ? parsed.accessToken.trim() : undefined,
+        videoOverrides:
+          parsed.videoOverrides && typeof parsed.videoOverrides === "object"
+            ? parsed.videoOverrides
+            : undefined
       };
     }
     return null;
@@ -154,12 +170,20 @@ function writeStoredAuth(auth: StoredInstagramAuth): void {
 }
 
 export function clearStoredInstagramAuth(): void {
-  try {
-    if (fs.existsSync(AUTH_FILE_PATH)) {
-      fs.unlinkSync(AUTH_FILE_PATH);
+  const stored = readStoredAuth();
+  if (stored?.videoOverrides && Object.keys(stored.videoOverrides).length > 0) {
+    writeStoredAuth({
+      videoOverrides: stored.videoOverrides,
+      updatedAt: new Date().toISOString()
+    });
+  } else {
+    try {
+      if (fs.existsSync(AUTH_FILE_PATH)) {
+        fs.unlinkSync(AUTH_FILE_PATH);
+      }
+    } catch {
+      // ignore
     }
-  } catch {
-    // ignore
   }
   memoryCache = null;
 }
@@ -181,10 +205,10 @@ function resolveActiveToken(): {
   ).trim();
 
   if (envToken) {
-    return { token: envToken, source: "env", storedAuth: null };
+    return { token: envToken, source: "env", storedAuth: stored };
   }
 
-  return { token: null, source: "none", storedAuth: null };
+  return { token: null, source: "none", storedAuth: stored };
 }
 
 async function fetchJsonWithError(url: string): Promise<{
@@ -319,10 +343,11 @@ async function fetchLiveFromMeta(token: string): Promise<{
 }
 
 async function maybeAutoRefreshStoredToken(stored: StoredInstagramAuth): Promise<void> {
-  if (stored.accessToken.startsWith("EAA")) return;
+  if (!stored.accessToken || stored.accessToken.startsWith("EAA")) return;
   const refDate = stored.lastRefreshedAt || stored.updatedAt;
+  if (!refDate) return;
   const ageMs = Date.now() - new Date(refDate).getTime();
-  if (!refDate || isNaN(ageMs) || ageMs < AUTO_REFRESH_AGE_MS) return;
+  if (isNaN(ageMs) || ageMs < AUTO_REFRESH_AGE_MS) return;
 
   try {
     const refreshUrl = `https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(
@@ -445,6 +470,9 @@ export async function getInstagramFeed(options?: {
       bio: meta.profile?.biography || activeProfile.bio
     };
 
+    const videoOverrides = storedAuth?.videoOverrides || {};
+    const videoPosts: InstagramVideoPostInfo[] = [];
+
     const livePosts: InstagramPost[] = sortedMedia.map((item, index) => {
       const fallbackPost = activePosts[index % activePosts.length] || CURATED_INSTAGRAM_POSTS[0];
       const mediaType = item.media_type || "IMAGE";
@@ -453,14 +481,29 @@ export async function getInstagramFeed(options?: {
           ? item.thumbnail_url || item.media_url || fallbackPost.image
           : item.media_url || item.thumbnail_url || fallbackPost.image;
 
-      const videoUrl = mediaType === "VIDEO" ? item.media_url : undefined;
+      const postId = item.id || `live-${index}`;
+      const permalink = item.permalink || mergedProfile.profileUrl;
+      const overrideVideoUrl = videoOverrides[postId] || "";
+      const videoUrl =
+        mediaType === "VIDEO" ? item.media_url || overrideVideoUrl || undefined : undefined;
+
+      if (mediaType === "VIDEO") {
+        videoPosts.push({
+          id: postId,
+          permalink,
+          caption: item.caption || "",
+          thumbnail: imageUrl,
+          hasMetaVideo: Boolean(item.media_url),
+          overrideVideoUrl
+        });
+      }
 
       return {
-        id: item.id || `live-${index}`,
+        id: postId,
         image: imageUrl,
         videoUrl,
         caption: item.caption || "",
-        permalink: item.permalink || mergedProfile.profileUrl,
+        permalink,
         likes: typeof item.like_count === "number" ? item.like_count : 0,
         comments: typeof item.comments_count === "number" ? item.comments_count : 0,
         mediaType,
@@ -472,6 +515,7 @@ export async function getInstagramFeed(options?: {
     const liveResult: InstagramFeedResult = {
       profile: mergedProfile,
       posts: livePosts,
+      videoPosts,
       isLive: true,
       source: "live_meta_api",
       lastSyncAt: new Date().toISOString()
@@ -510,8 +554,10 @@ export async function saveAndValidateInstagramToken(
     };
   }
 
+  const existing = readStoredAuth();
   const nowIso = new Date().toISOString();
   writeStoredAuth({
+    ...(existing || {}),
     accessToken: token,
     updatedAt: nowIso,
     lastRefreshedAt: nowIso,
@@ -559,11 +605,40 @@ export async function refreshStoredInstagramToken(): Promise<{
 
   const nowIso = new Date().toISOString();
   writeStoredAuth({
+    ...(storedAuth || {}),
     accessToken: refreshedToken,
     updatedAt: storedAuth?.updatedAt || nowIso,
     lastRefreshedAt: nowIso,
     igUserId: storedAuth?.igUserId,
     username: storedAuth?.username
+  });
+
+  memoryCache = null;
+  const status = await getInstagramStatus({ forceRefresh: true });
+  return { success: true, status };
+}
+
+export async function saveInstagramVideoOverride(
+  postId: string,
+  videoUrl: string
+): Promise<{ success: boolean; status?: InstagramStatusSummary; error?: string }> {
+  const cleanId = postId.trim();
+  const cleanUrl = videoUrl.trim();
+  if (!cleanId) {
+    return { success: false, error: "Identificador da publicação inválido." };
+  }
+
+  const existing = readStoredAuth() || {};
+  const nextOverrides = { ...(existing.videoOverrides || {}) };
+  if (cleanUrl) {
+    nextOverrides[cleanId] = cleanUrl;
+  } else {
+    delete nextOverrides[cleanId];
+  }
+
+  writeStoredAuth({
+    ...existing,
+    videoOverrides: nextOverrides
   });
 
   memoryCache = null;
@@ -587,6 +662,7 @@ export async function getInstagramStatus(options?: {
     username: feed.profile.username,
     errorCode: feed.errorCode,
     errorMessage: feed.errorMessage,
-    isSessionInvalid: feed.errorCode === 190
+    isSessionInvalid: feed.errorCode === 190,
+    videoPosts: feed.videoPosts || []
   };
 }

@@ -4,7 +4,8 @@ import {
   clearStoredInstagramAuth,
   getInstagramStatus,
   refreshStoredInstagramToken,
-  saveAndValidateInstagramToken
+  saveAndValidateInstagramToken,
+  saveInstagramVideoOverride
 } from "@/lib/instagram-service";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +28,12 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const { action, token } = body as { action?: string; token?: string };
+    const { action, token, postId, videoUrl } = body as {
+      action?: string;
+      token?: string;
+      postId?: string;
+      videoUrl?: string;
+    };
 
     if (action === "save-token") {
       if (!token) {
@@ -77,6 +83,26 @@ export async function POST(request: Request) {
         success: true,
         message: "Token salvo no painel removido. O sistema usará a variável de ambiente se configurada.",
         status
+      });
+    }
+
+    if (action === "save-video-override") {
+      if (!postId) {
+        return NextResponse.json(
+          { error: "Informe o identificador do post de vídeo." },
+          { status: 400 }
+        );
+      }
+      const result = await saveInstagramVideoOverride(postId, videoUrl || "");
+      if (!result.success) {
+        return NextResponse.json({ error: result.error }, { status: 400 });
+      }
+      return NextResponse.json({
+        success: true,
+        message: videoUrl
+          ? "Vídeo MP4 vinculado com sucesso ao Reel!"
+          : "Vídeo personalizado removido com sucesso.",
+        status: result.status
       });
     }
 

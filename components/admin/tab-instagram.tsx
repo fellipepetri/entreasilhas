@@ -13,6 +13,15 @@ import {
 } from "@/components/ui/icons";
 import { ImageUploader } from "./image-uploader";
 
+interface InstagramVideoPostInfo {
+  id: string;
+  permalink: string;
+  caption: string;
+  thumbnail: string;
+  hasMetaVideo: boolean;
+  overrideVideoUrl: string;
+}
+
 interface InstagramLiveStatus {
   configured: boolean;
   tokenSource: "admin" | "env" | "none";
@@ -24,6 +33,7 @@ interface InstagramLiveStatus {
   errorCode?: number;
   errorMessage?: string;
   isSessionInvalid: boolean;
+  videoPosts?: InstagramVideoPostInfo[];
 }
 
 interface TabInstagramProps {
@@ -145,6 +155,29 @@ export function TabInstagram({
       }
     } catch {
       setActionFeedback({ type: "error", text: "Erro de conexão ao renovar token." });
+    } finally {
+      setIsSubmittingToken(false);
+    }
+  };
+
+  const handleSaveVideoOverride = async (postId: string, videoUrl: string) => {
+    setIsSubmittingToken(true);
+    setActionFeedback(null);
+    try {
+      const res = await fetch("/api/admin/instagram", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "save-video-override", postId, videoUrl })
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setLiveStatus(data.status);
+        setActionFeedback({ type: "success", text: data.message });
+      } else {
+        setActionFeedback({ type: "error", text: data.error || "Erro ao vincular vídeo." });
+      }
+    } catch {
+      setActionFeedback({ type: "error", text: "Erro de conexão ao salvar vídeo do Reel." });
     } finally {
       setIsSubmittingToken(false);
     }
@@ -427,6 +460,67 @@ export function TabInstagram({
               )}
             </div>
           </form>
+
+          {liveStatus?.isLive && liveStatus.videoPosts && liveStatus.videoPosts.length > 0 && (
+            <div className="pt-5 border-t border-slate-100 space-y-4">
+              <div>
+                <h4 className="text-sm font-bold text-slate-900">
+                  Reels & Vídeos das 9 Últimas Postagens ({liveStatus.videoPosts.length})
+                </h4>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Reels com áudio original já reproduzem automaticamente no hover e no modal. Nos Reels em que a Meta omite o arquivo por conter música licenciada, você pode anexar o MP4 abaixo para ativar a reprodução no site.
+                </p>
+              </div>
+
+              <div className="divide-y divide-slate-200 border border-slate-200 rounded-2xl overflow-hidden">
+                {liveStatus.videoPosts.map((vp) => (
+                  <div key={vp.id} className="p-4 bg-white space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-slate-900 truncate">
+                          {vp.caption ? vp.caption.slice(0, 75) : `Reel ${vp.id}`}
+                        </p>
+                        <a
+                          href={vp.permalink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[11px] font-mono text-brand-sea hover:underline break-all"
+                        >
+                          {vp.permalink}
+                        </a>
+                      </div>
+
+                      <span
+                        className={`text-[11px] font-semibold shrink-0 ${
+                          vp.hasMetaVideo || vp.overrideVideoUrl
+                            ? "text-emerald-700"
+                            : "text-amber-700"
+                        }`}
+                      >
+                        {vp.hasMetaVideo
+                          ? "Liberado via Meta API"
+                          : vp.overrideVideoUrl
+                          ? "MP4 manual vinculado"
+                          : "Sem vídeo na Meta (áudio licenciado)"}
+                      </span>
+                    </div>
+
+                    {!vp.hasMetaVideo && (
+                      <ImageUploader
+                        label="Arquivo MP4 do Reel (opcional)"
+                        value={vp.overrideVideoUrl}
+                        onChange={(url) => void handleSaveVideoOverride(vp.id, url)}
+                        placeholder="/uploads/reel.mp4 ou https://..."
+                        helperText="Envie o MP4 sem precisar de áudio externo para reproduzir no hover e no player do modal."
+                        previewHeightClass="h-36"
+                        videoOnly
+                      />
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 

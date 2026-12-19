@@ -215,6 +215,7 @@ export function InstagramModal({
   }
 
   const touchStartXRef = useRef<number | null>(null);
+  const modalVideoRef = useRef<HTMLVideoElement | null>(null);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartXRef.current = e.touches[0].clientX;
@@ -238,6 +239,19 @@ export function InstagramModal({
   )}`;
   const hasPlayableVideo = post.mediaType === "VIDEO" && Boolean(post.videoUrl) && !videoLoadFailed;
   const isAudioRestrictedVideo = post.mediaType === "VIDEO" && !hasPlayableVideo;
+
+  useEffect(() => {
+    const video = modalVideoRef.current;
+    if (!video || !hasPlayableVideo) return;
+    video.muted = true;
+    video.defaultMuted = true;
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => {
+        // fallback controlado pelos controles nativos do player
+      });
+    }
+  }, [post.id, hasPlayableVideo]);
 
   return (
     <div
@@ -299,6 +313,7 @@ export function InstagramModal({
         >
           {hasPlayableVideo ? (
             <video
+              ref={modalVideoRef}
               key={post.id}
               src={post.videoUrl}
               poster={post.image}
