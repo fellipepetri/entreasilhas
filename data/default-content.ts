@@ -25,6 +25,7 @@ import {
 import { tours } from "./tours";
 import { BOOKING_ROUTES } from "./booking";
 import { CURATED_INSTAGRAM_POSTS, INSTAGRAM_PROFILE } from "./instagram";
+import { DEFAULT_PRICING_CONFIG } from "@/lib/pricing";
 
 export const defaultSiteContent: SiteContent = {
   heroSlides: heroSlides.map((slide, index) => ({
@@ -217,5 +218,6 @@ export const defaultSiteContent: SiteContent = {
       showAdminLink: true
     }
   },
+  pricing: DEFAULT_PRICING_CONFIG,
   lastUpdated: new Date().toISOString()
 };

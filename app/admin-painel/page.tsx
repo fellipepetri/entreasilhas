@@ -11,6 +11,7 @@ import { TabHero } from "@/components/admin/tab-hero";
 import { TabExperience360 } from "@/components/admin/tab-experience-360";
 import { TabGallery } from "@/components/admin/tab-gallery";
 import { TabRoutes } from "@/components/admin/tab-routes";
+import { TabPricing } from "@/components/admin/tab-pricing";
 import { TabTestimonials } from "@/components/admin/tab-testimonials";
 import { TabAbout } from "@/components/admin/tab-about";
 import { TabInstagram } from "@/components/admin/tab-instagram";
@@ -24,6 +25,7 @@ const TABS = [
   { id: "hero", label: "Slide do Hero", icon: "" },
   { id: "about", label: "Sobre a Agência", icon: "" },
   { id: "routes", label: "Roteiros & Passeios", icon: "" },
+  { id: "pricing", label: "Preços & Tarifas", icon: "" },
   { id: "360", label: "Experiência 360°", icon: "" },
   { id: "gallery", label: "Galeria de Fotos", icon: "" },
   { id: "testimonials", label: "Avaliações", icon: "" },
@@ -337,6 +339,14 @@ export default function AdminPainelPage() {
                     routes: { ...prev.routes, bookingRoutes }
                   }))
                 }
+              />
+            )}
+
+            {activeTab === "pricing" && (
+              <TabPricing
+                pricing={content.pricing}
+                bookingRoutes={content.routes.bookingRoutes}
+                onChange={(pricing) => updateContent("pricing", pricing)}
               />
             )}
 

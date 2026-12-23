@@ -10,6 +10,13 @@ import type {
 import type { InstagramPost, InstagramProfile } from "@/data/instagram";
 import type { Tour } from "@/data/tours";
 import type { BookingRouteOption } from "@/data/booking";
+import type {
+  PricingConfig,
+  RoutePriceAdjustment,
+  SeasonPriceRule,
+  AdjustmentType,
+  ChildPricingMode
+} from "@/lib/pricing";
 
 export type {
   PanoramaScene,
@@ -22,7 +29,12 @@ export type {
   InstagramPost,
   InstagramProfile,
   Tour,
-  BookingRouteOption
+  BookingRouteOption,
+  PricingConfig,
+  RoutePriceAdjustment,
+  SeasonPriceRule,
+  AdjustmentType,
+  ChildPricingMode
 };
 
 export interface HeroSlide {
@@ -224,5 +236,6 @@ export interface SiteContent {
   contact: ContactSectionData;
   footer: FooterSectionData;
   settings: GeneralSettings;
+  pricing?: PricingConfig;
   lastUpdated?: string;
 }

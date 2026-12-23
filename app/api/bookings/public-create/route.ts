@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { createBooking, updateBooking } from "@/lib/booking-store";
 import { sendTransactionalEmail } from "@/lib/admin-security";
 import { createInfinitePayCheckout } from "@/lib/infinitepay";
+import { getSiteContent } from "@/lib/content-store";
+import { calculateTourPrice } from "@/lib/pricing";
 
 export async function POST(request: Request) {
   try {
@@ -14,17 +16,39 @@ export async function POST(request: Request) {
       );
     }
 
-    const totalAmount = Number(body.totalAmount) || 3800;
+    // Calcula o valor autoritativo no servidor usando as tarifas configuradas no painel admin
+    const siteContent = await getSiteContent();
+    const adults = Math.max(1, Number(body.adults) || 2);
+    const children = Math.max(0, Number(body.children) || 0);
+    const includeSunset = Boolean(body.includeSunset);
+    const routeId = String(body.roteiroId || body.roteiroSlug || "roteiro-1");
+
+    const priceBreakdown = calculateTourPrice(siteContent.pricing, {
+      date: body.data,
+      adults,
+      children,
+      includeSunset,
+      routeId
+    });
+
+    const totalAmount = priceBreakdown.totalAmount;
+    const depositAmount = body.chargeFull
+      ? priceBreakdown.totalAmount
+      : priceBreakdown.depositAmount;
     // O pagamento online inicia como pendente até que o gateway confirme
     const paymentStatus = "pendente";
     const bookingCode = body.code || `EAI-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
+    const seasonNote = priceBreakdown.matchedSeason
+      ? `Temporada: ${priceBreakdown.matchedSeason.name} (${priceBreakdown.seasonAdjustment >= 0 ? "+" : ""}R$ ${priceBreakdown.seasonAdjustment}).`
+      : "Temporada: Valor padrão.";
+
     const newBooking = await createBooking({
       code: bookingCode,
       date: body.data,
-      time: body.horario || "09:00h às 16:00h",
+      time: body.horario || (includeSunset ? "09:00h às 17:30h (Com Pôr do Sol)" : "09:00h às 16:00h"),
       tourTitle: body.roteiroNome,
-      tourSlug: body.roteiroSlug || "ilha-dos-frades-guadalupe",
+      tourSlug: body.roteiroSlug || routeId,
       boatName: body.boatName || "Lancha Coral 33ft — 'Mar Azul'",
       boardingLocation: body.boardingLocation || "Bahia Marina — Salvador/BA",
       client: {
@@ -34,12 +58,12 @@ export async function POST(request: Request) {
         cpf: body.cpf?.trim() || ""
       },
       guests: {
-        adults: Number(body.adults) || 2,
-        children: Number(body.children) || 0,
-        totalGuests: (Number(body.adults) || 2) + (Number(body.children) || 0)
+        adults,
+        children,
+        totalGuests: adults + children
       },
       lunchPreference: body.lunchPreference || "Almoço em Restaurante na Ilha",
-      includeSunset: Boolean(body.includeSunset),
+      includeSunset,
       financial: {
         totalAmount,
         paidAmount: 0,
@@ -55,7 +79,7 @@ export async function POST(request: Request) {
         orderNsu: bookingCode
       },
       bookingStatus: "confirmado",
-      notes: "Agendamento realizado diretamente pelo formulário online do site.",
+      notes: `Agendamento online. Base: R$ ${priceBreakdown.basePrice}. ${seasonNote} Roteiro: ${priceBreakdown.routeAdjustment >= 0 ? "+" : ""}R$ ${priceBreakdown.routeAdjustment}. Sinal: R$ ${depositAmount} (${priceBreakdown.depositPercent}%).`,
       clientNotes: body.observacoes || ""
     });
 
@@ -73,6 +97,8 @@ export async function POST(request: Request) {
     if (body.paymentMethod === "pix" || body.paymentMethod === "cartao") {
       const checkoutResult = await createInfinitePayCheckout(newBooking, {
         chargeFull: Boolean(body.chargeFull),
+        chargeAmount: depositAmount,
+        depositPercent: priceBreakdown.depositPercent,
         baseUrl: requestOrigin
       });
 

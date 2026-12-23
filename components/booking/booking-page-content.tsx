@@ -16,6 +16,7 @@ import {
   evaluateRouteTideCompatibility,
   getDayTideEvaluation
 } from "@/lib/tide-engine";
+import { calculateTourPrice, formatBRL } from "@/lib/pricing";
 import { PlanTourWeather } from "./plan-tour-weather";
 import { TideWarningDialog } from "./tide-warning-dialog";
 import {
@@ -146,6 +147,19 @@ export function BookingPageContent() {
   // Roteiro ativo
   const currentRoute: BookingRouteOption =
     routesList.find((r) => r.id === selectedRouteId) || routesList[0] || BOOKING_ROUTES[0];
+
+  // Cálculo dinâmico de valores baseado nas tarifas do painel admin
+  const priceBreakdown = useMemo(
+    () =>
+      calculateTourPrice(content?.pricing, {
+        date: selectedDate,
+        adults,
+        children,
+        includeSunset,
+        routeId: currentRoute.id
+      }),
+    [content?.pricing, selectedDate, adults, children, includeSunset, currentRoute.id]
+  );
 
   // Avaliação da maré da data
   const dayTideEval = getDayTideEvaluation(selectedDate);
@@ -396,6 +410,7 @@ export function BookingPageContent() {
           observacoes: observacoes.trim(),
           data: selectedDate.toISOString().split("T")[0],
           horario: includeSunset ? "09:00h às 17:30h (Com Pôr do Sol)" : "09:00h às 16:00h (Padrão)",
+          roteiroId: currentRoute.id,
           roteiroNome: currentRoute.name,
           roteiroSlug: currentRoute.slug,
           adults,
@@ -451,6 +466,7 @@ Reserva: *#${submittedBookingCode || "NOVA"}*
 • *Horário:* ${includeSunset ? "09:00h às 17:30h (Com Pôr do Sol)" : "09:00h às 16:00h (Padrão)"}
 • *Passageiros:* ${adults} adulto(s)${children > 0 ? ` e ${children} criança(s)` : ""} (Total: ${adults + children})
 • *Almoço:* ${selectedLunchObj?.title || lunchPreference}
+• *Valor Estimado:* ${formatBRL(priceBreakdown.totalAmount)} (Sinal ${priceBreakdown.depositPercent}%: ${formatBRL(priceBreakdown.depositAmount)})
 • *Forma de Pagamento:* ${selectedPaymentObj?.title || paymentMethod}
 
 *DADOS DO TITULAR (CHARTER):*
@@ -1478,6 +1494,89 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                   </div>
                 </div>
 
+                {/* Detalhamento Dinâmico de Valores */}
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+                  <div className="flex items-center justify-between text-slate-600">
+                    <span>Valor base ({priceBreakdown.minGuests} pessoas)</span>
+                    <span className="font-semibold text-slate-900">
+                      {formatBRL(priceBreakdown.basePrice)}
+                    </span>
+                  </div>
+
+                  {priceBreakdown.matchedSeason && (
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-600">
+                        {priceBreakdown.matchedSeason.name}
+                      </span>
+                      <span
+                        className={`font-semibold ${
+                          priceBreakdown.seasonAdjustment >= 0
+                            ? "text-amber-700"
+                            : "text-emerald-700"
+                        }`}
+                      >
+                        {priceBreakdown.seasonAdjustment >= 0 ? "+" : ""}
+                        {formatBRL(priceBreakdown.seasonAdjustment)}
+                      </span>
+                    </div>
+                  )}
+
+                  {priceBreakdown.routeAdjustment !== 0 && (
+                    <div className="flex items-center justify-between text-slate-600">
+                      <span>Ajuste do roteiro</span>
+                      <span className="font-semibold text-slate-900">
+                        {priceBreakdown.routeAdjustment >= 0 ? "+" : ""}
+                        {formatBRL(priceBreakdown.routeAdjustment)}
+                      </span>
+                    </div>
+                  )}
+
+                  {priceBreakdown.extraAdultsCount > 0 && (
+                    <div className="flex items-center justify-between text-slate-600">
+                      <span>{priceBreakdown.extraAdultsCount} adulto(s) adicional(is)</span>
+                      <span className="font-semibold text-slate-900">
+                        +{formatBRL(priceBreakdown.extraAdultsTotal)}
+                      </span>
+                    </div>
+                  )}
+
+                  {priceBreakdown.billableChildrenCount > 0 && (
+                    <div className="flex items-center justify-between text-slate-600">
+                      <span>{priceBreakdown.billableChildrenCount} criança(s)</span>
+                      <span className="font-semibold text-slate-900">
+                        +{formatBRL(priceBreakdown.childrenTotal)}
+                      </span>
+                    </div>
+                  )}
+
+                  {priceBreakdown.sunsetTotal > 0 && (
+                    <div className="flex items-center justify-between text-amber-800">
+                      <span>Extensão pôr do sol (até 17h30)</span>
+                      <span className="font-semibold">
+                        +{formatBRL(priceBreakdown.sunsetTotal)}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="pt-2.5 border-t border-slate-200 flex items-baseline justify-between">
+                    <span className="font-bold text-slate-900 text-sm">Total do passeio</span>
+                    <span className="font-extrabold text-xl text-brand-deep">
+                      {formatBRL(priceBreakdown.totalAmount)}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between text-[11px] text-slate-600 pt-0.5">
+                    <span>Sinal agora ({priceBreakdown.depositPercent}%)</span>
+                    <strong className="text-brand-deep">
+                      {formatBRL(priceBreakdown.depositAmount)}
+                    </strong>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] text-slate-500">
+                    <span>Saldo no embarque</span>
+                    <span>{formatBRL(priceBreakdown.remainingAmount)}</span>
+                  </div>
+                </div>
+
                 {/* Almoço Selecionado */}
                 <div className="text-xs">
                   <span className="text-[11px] font-semibold uppercase text-slate-400">
@@ -1526,7 +1625,9 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                   ) : (
                     <>
                       <LockIcon className="w-4 h-4 shrink-0" />
-                      <span>Pagar Sinal via InfinitePay (Pix / Cartão)</span>
+                      <span>
+                        Pagar Sinal ({formatBRL(priceBreakdown.depositAmount)}) via InfinitePay
+                      </span>
                     </>
                   )}
                 </button>

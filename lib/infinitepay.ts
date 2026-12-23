@@ -63,6 +63,8 @@ export async function createInfinitePayCheckout(
   booking: BookingItem,
   options?: {
     chargeFull?: boolean;
+    chargeAmount?: number;
+    depositPercent?: number;
     baseUrl?: string;
   }
 ): Promise<CreateCheckoutResult | null> {
@@ -70,15 +72,20 @@ export async function createInfinitePayCheckout(
   const apiKey = cleanEnvValue(process.env.INFINITEPAY_API_KEY);
   const baseUrl = getSiteBaseUrl(options?.baseUrl);
 
-  // Define o valor a cobrar: se chargeFull for true, cobra 100%; caso contrário, cobra o sinal de 50%
-  const total = booking.financial.totalAmount || 3800;
-  const targetAmount = options?.chargeFull ? total : Math.round(total / 2);
+  const total = booking.financial.totalAmount || 1800;
+  const depositPct = options?.depositPercent ?? 50;
+  const targetAmount =
+    typeof options?.chargeAmount === "number" && options.chargeAmount > 0
+      ? options.chargeAmount
+      : options?.chargeFull
+      ? total
+      : Math.round(total * (depositPct / 100));
   const amountInCents = Math.max(100, Math.round(targetAmount * 100)); // Mínimo de 100 centavos (R$ 1,00)
 
   const orderNsu = booking.code || `EAI-${Date.now()}`;
-  const isSinal = !options?.chargeFull;
+  const isSinal = !options?.chargeFull && targetAmount < total;
   const itemDescription = isSinal
-    ? `Sinal (50%) Reserva Náutica - ${booking.tourTitle.slice(0, 45)}`
+    ? `Sinal (${depositPct}%) Reserva Náutica - ${booking.tourTitle.slice(0, 42)}`
     : `Reserva Náutica Integral - ${booking.tourTitle.slice(0, 45)}`;
 
   // Não simula checkout automaticamente: se INFINITEPAY_HANDLE não estiver configurado no ambiente,

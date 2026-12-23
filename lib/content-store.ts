@@ -2,6 +2,7 @@ import fs from "fs/promises";
 import path from "path";
 import type { SiteContent } from "./content-types";
 import { defaultSiteContent, defaultSiteFeatures } from "@/data/default-content";
+import { DEFAULT_PRICING_CONFIG, normalizePricingConfig } from "./pricing";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const CONTENT_FILE_PATH = path.join(DATA_DIR, "site-content.json");
@@ -100,7 +101,8 @@ function deepMergeDefaults(stored: Partial<SiteContent>): SiteContent {
         ...defaultSiteContent.settings.maintenance!,
         ...(stored.settings?.maintenance || {})
       }
-    }
+    },
+    pricing: normalizePricingConfig(stored.pricing || DEFAULT_PRICING_CONFIG)
   };
 }
 
@@ -199,8 +201,11 @@ export async function saveSiteContent(
     about: next.about ? { ...current.about, ...next.about } : current.about,
     routes: next.routes
       ? {
+          ...current.routes,
+          ...next.routes,
           homeItems: next.routes.homeItems ?? current.routes.homeItems,
-          tours: next.routes.tours ?? current.routes.tours
+          tours: next.routes.tours ?? current.routes.tours,
+          bookingRoutes: next.routes.bookingRoutes ?? current.routes.bookingRoutes
         }
       : current.routes,
     gallery: next.gallery
@@ -247,6 +252,9 @@ export async function saveSiteContent(
             : current.settings.maintenance
         }
       : current.settings,
+    pricing: next.pricing
+      ? normalizePricingConfig(next.pricing)
+      : current.pricing || DEFAULT_PRICING_CONFIG,
     lastUpdated: new Date().toISOString()
   };
 

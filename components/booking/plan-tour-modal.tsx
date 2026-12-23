@@ -9,6 +9,7 @@ import {
   evaluateRouteTideCompatibility,
   getDayTideEvaluation
 } from "@/lib/tide-engine";
+import { calculateTourPrice, formatBRL } from "@/lib/pricing";
 import { PlanTourWeather } from "./plan-tour-weather";
 import { TideWarningDialog } from "./tide-warning-dialog";
 import {
@@ -349,6 +350,18 @@ export function PlanTourModal({
 
   const selectedRoute =
     routesList.find((r) => r.id === selectedRouteId) || routesList[0] || BOOKING_ROUTES[0];
+
+  const priceBreakdown = useMemo(
+    () =>
+      calculateTourPrice(content?.pricing, {
+        date: selectedDate,
+        adults,
+        children,
+        includeSunset,
+        routeId: selectedRoute.id
+      }),
+    [content?.pricing, selectedDate, adults, children, includeSunset, selectedRoute.id]
+  );
 
   const activeRouteTideStatus = evaluateRouteTideCompatibility(
     selectedRoute.bestTides,
@@ -834,6 +847,13 @@ export function PlanTourModal({
                 {adults + children} passageiros • {includeSunset ? "Com Pôr do Sol" : "Horário padrão"} • Maré:{" "}
                 <span className={activeRouteTideStatus.isFavorable ? "text-emerald-700 font-semibold" : "text-amber-700 font-semibold"}>
                   {activeRouteTideStatus.statusLabel}
+                </span>
+              </p>
+              <p className="text-xs text-brand-deep font-bold mt-1">
+                Estimativa: {formatBRL(priceBreakdown.totalAmount)}{" "}
+                <span className="font-normal text-slate-500">
+                  (sinal {priceBreakdown.depositPercent}%: {formatBRL(priceBreakdown.depositAmount)}
+                  {priceBreakdown.matchedSeason ? ` • ${priceBreakdown.matchedSeason.name}` : ""})
                 </span>
               </p>
             </div>
