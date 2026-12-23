@@ -173,6 +173,21 @@ export function PlanTourModal({
     }
   }, [isOpen, routesList]);
 
+  const selectedRoute =
+    routesList.find((r) => r.id === selectedRouteId) || routesList[0] || BOOKING_ROUTES[0];
+
+  const priceBreakdown = useMemo(
+    () =>
+      calculateTourPrice(content?.pricing, {
+        date: selectedDate,
+        adults,
+        children,
+        includeSunset,
+        routeId: selectedRoute.id
+      }),
+    [content?.pricing, selectedDate, adults, children, includeSunset, selectedRoute.id]
+  );
+
   if (!isOpen) return null;
 
   // Lógica de dias do mês no calendário
@@ -347,21 +362,6 @@ export function PlanTourModal({
       router.push(`/agendamento?${params.toString()}`);
     }
   };
-
-  const selectedRoute =
-    routesList.find((r) => r.id === selectedRouteId) || routesList[0] || BOOKING_ROUTES[0];
-
-  const priceBreakdown = useMemo(
-    () =>
-      calculateTourPrice(content?.pricing, {
-        date: selectedDate,
-        adults,
-        children,
-        includeSunset,
-        routeId: selectedRoute.id
-      }),
-    [content?.pricing, selectedDate, adults, children, includeSunset, selectedRoute.id]
-  );
 
   const activeRouteTideStatus = evaluateRouteTideCompatibility(
     selectedRoute.bestTides,
@@ -852,8 +852,7 @@ export function PlanTourModal({
               <p className="text-xs text-brand-deep font-bold mt-1">
                 Estimativa: {formatBRL(priceBreakdown.totalAmount)}{" "}
                 <span className="font-normal text-slate-500">
-                  (sinal {priceBreakdown.depositPercent}%: {formatBRL(priceBreakdown.depositAmount)}
-                  {priceBreakdown.matchedSeason ? ` • ${priceBreakdown.matchedSeason.name}` : ""})
+                  (sinal {priceBreakdown.depositPercent}%: {formatBRL(priceBreakdown.depositAmount)})
                 </span>
               </p>
             </div>

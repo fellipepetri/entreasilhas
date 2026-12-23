@@ -674,29 +674,9 @@ export function TabPricing({ pricing, bookingRoutes, onChange }: TabPricingProps
 
           <div className="border-t border-white/15 pt-4 space-y-2 text-xs">
             <div className="flex justify-between text-slate-300">
-              <span>Valor base ({simResult.minGuests} pessoas)</span>
-              <span>{formatBRL(simResult.basePrice)}</span>
+              <span>Valor base</span>
+              <span>{formatBRL(simResult.adjustedBasePrice + simResult.routeAdjustment)}</span>
             </div>
-
-            {simResult.matchedSeason && (
-              <div className="flex justify-between text-cyan-200">
-                <span>{simResult.matchedSeason.name}</span>
-                <span>
-                  {simResult.seasonAdjustment >= 0 ? "+" : ""}
-                  {formatBRL(simResult.seasonAdjustment)}
-                </span>
-              </div>
-            )}
-
-            {simResult.routeAdjustment !== 0 && (
-              <div className="flex justify-between text-slate-300">
-                <span>Ajuste do roteiro</span>
-                <span>
-                  {simResult.routeAdjustment >= 0 ? "+" : ""}
-                  {formatBRL(simResult.routeAdjustment)}
-                </span>
-              </div>
-            )}
 
             {simResult.extraAdultsCount > 0 && (
               <div className="flex justify-between text-slate-300">

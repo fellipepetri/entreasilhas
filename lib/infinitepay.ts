@@ -113,6 +113,9 @@ export async function createInfinitePayCheckout(
       name: booking.client.name,
       email: booking.client.email || undefined,
       phone_number: formatPhoneNumber(booking.client.phone)
+    },
+    options: {
+      require_delivery_address: false
     }
   };
 

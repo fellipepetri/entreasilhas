@@ -1497,39 +1497,11 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                 {/* Detalhamento Dinâmico de Valores */}
                 <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
                   <div className="flex items-center justify-between text-slate-600">
-                    <span>Valor base ({priceBreakdown.minGuests} pessoas)</span>
+                    <span>Valor base</span>
                     <span className="font-semibold text-slate-900">
-                      {formatBRL(priceBreakdown.basePrice)}
+                      {formatBRL(priceBreakdown.adjustedBasePrice + priceBreakdown.routeAdjustment)}
                     </span>
                   </div>
-
-                  {priceBreakdown.matchedSeason && (
-                    <div className="flex items-center justify-between">
-                      <span className="text-slate-600">
-                        {priceBreakdown.matchedSeason.name}
-                      </span>
-                      <span
-                        className={`font-semibold ${
-                          priceBreakdown.seasonAdjustment >= 0
-                            ? "text-amber-700"
-                            : "text-emerald-700"
-                        }`}
-                      >
-                        {priceBreakdown.seasonAdjustment >= 0 ? "+" : ""}
-                        {formatBRL(priceBreakdown.seasonAdjustment)}
-                      </span>
-                    </div>
-                  )}
-
-                  {priceBreakdown.routeAdjustment !== 0 && (
-                    <div className="flex items-center justify-between text-slate-600">
-                      <span>Ajuste do roteiro</span>
-                      <span className="font-semibold text-slate-900">
-                        {priceBreakdown.routeAdjustment >= 0 ? "+" : ""}
-                        {formatBRL(priceBreakdown.routeAdjustment)}
-                      </span>
-                    </div>
-                  )}
 
                   {priceBreakdown.extraAdultsCount > 0 && (
                     <div className="flex items-center justify-between text-slate-600">
