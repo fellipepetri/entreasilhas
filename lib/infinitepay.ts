@@ -24,12 +24,18 @@ export interface VerifyPaymentResult {
 /**
  * Obtém a URL base do site atual para redirecionamento e webhooks
  */
-function getSiteBaseUrl(): string {
-  const envUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL;
+function getSiteBaseUrl(preferredOrigin?: string): string {
+  const envUrl = cleanEnvValue(process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL);
   if (envUrl) {
     return envUrl.replace(/\/$/, "");
   }
-  // Fallback padrão para ambiente de desenvolvimento
+  const cleanOrigin = cleanEnvValue(preferredOrigin);
+  if (cleanOrigin) {
+    return cleanOrigin.replace(/\/$/, "");
+  }
+  if (process.env.NODE_ENV === "production") {
+    return "https://entreasilhas.com.br";
+  }
   return "http://localhost:3000";
 }
 
@@ -57,11 +63,12 @@ export async function createInfinitePayCheckout(
   booking: BookingItem,
   options?: {
     chargeFull?: boolean;
+    baseUrl?: string;
   }
 ): Promise<CreateCheckoutResult | null> {
   const handle = cleanEnvValue(process.env.INFINITEPAY_HANDLE);
   const apiKey = cleanEnvValue(process.env.INFINITEPAY_API_KEY);
-  const baseUrl = getSiteBaseUrl();
+  const baseUrl = getSiteBaseUrl(options?.baseUrl);
 
   // Define o valor a cobrar: se chargeFull for true, cobra 100%; caso contrário, cobra o sinal de 50%
   const total = booking.financial.totalAmount || 3800;
@@ -74,17 +81,13 @@ export async function createInfinitePayCheckout(
     ? `Sinal (50%) Reserva Náutica - ${booking.tourTitle.slice(0, 45)}`
     : `Reserva Náutica Integral - ${booking.tourTitle.slice(0, 45)}`;
 
-  // Modo Simulação/Fallback: caso a conta ainda não tenha as chaves configuradas no .env.local
+  // Não simula checkout automaticamente: se INFINITEPAY_HANDLE não estiver configurado no ambiente,
+  // registra erro claro e retorna null para evitar redirecionamentos indevidos para localhost.
   if (!handle) {
-    console.warn(
-      "[InfinitePay] Variável INFINITEPAY_HANDLE não configurada. Gerando link de simulação para desenvolvimento/testes."
+    console.error(
+      "[InfinitePay] Variável INFINITEPAY_HANDLE não configurada neste ambiente. Configure INFINITEPAY_HANDLE e INFINITEPAY_API_KEY nas variáveis de ambiente do servidor."
     );
-    return {
-      checkoutUrl: `${baseUrl}/agendamento?status=sucesso&code=${orderNsu}&simulated=true`,
-      orderNsu,
-      amountCents: amountInCents,
-      isMock: true
-    };
+    return null;
   }
 
   const payload = {
@@ -159,13 +162,14 @@ export async function verifyInfinitePayPayment(params: {
   const handle = cleanEnvValue(params.handle || process.env.INFINITEPAY_HANDLE);
   const apiKey = cleanEnvValue(process.env.INFINITEPAY_API_KEY);
 
-  // Em modo de simulação (sem handle configurado), aceita caso tenha flag
+  // Sem handle configurado, nunca aprova pagamento automaticamente
   if (!handle) {
+    console.error(
+      "[InfinitePay] Variável INFINITEPAY_HANDLE não configurada. Não é possível verificar o pagamento."
+    );
     return {
-      paid: true,
-      orderNsu: params.orderNsu,
-      transactionNsu: params.transactionNsu || "mock_trans_123",
-      paidAmount: undefined
+      paid: false,
+      orderNsu: params.orderNsu
     };
   }
 

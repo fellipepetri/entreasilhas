@@ -132,6 +132,7 @@ export function BookingPageContent() {
   const [submittedBookingCode, setSubmittedBookingCode] = useState<string | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [activeCheckoutUrl, setActiveCheckoutUrl] = useState<string | null>(null);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
   const [paymentSuccessData, setPaymentSuccessData] = useState<{
     code: string;
     isPaid: boolean;
@@ -409,6 +410,7 @@ export function BookingPageContent() {
       setIsSubmitting(false);
 
       if (data.checkoutUrl) {
+        setPaymentError(null);
         setActiveCheckoutUrl(data.checkoutUrl);
         setSubmittedBookingCode(bookingCode);
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -420,6 +422,10 @@ export function BookingPageContent() {
           }
         }, 1200);
         return;
+      }
+
+      if (data.paymentError) {
+        setPaymentError(data.paymentError);
       }
 
       setSubmittedBookingCode(bookingCode);
@@ -515,6 +521,18 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                     <ArrowUpRightIcon className="w-4 h-4 shrink-0" />
                   </a>
                 </div>
+              </div>
+            )}
+
+            {/* Aviso caso o link online não tenha sido gerado */}
+            {!activeCheckoutUrl && paymentError && (
+              <div className="rounded-2xl bg-amber-50 border border-amber-300 p-5 text-amber-950 text-center space-y-2">
+                <p className="text-xs font-bold uppercase tracking-[0.15em] text-amber-800">
+                  Pagamento Online Indisponível no Momento
+                </p>
+                <p className="text-sm text-amber-900 max-w-xl mx-auto leading-relaxed">
+                  {paymentError}
+                </p>
               </div>
             )}
 

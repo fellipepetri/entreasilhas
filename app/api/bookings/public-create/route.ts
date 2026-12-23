@@ -60,11 +60,20 @@ export async function POST(request: Request) {
     });
 
     let checkoutUrl: string | null = null;
+    let paymentError: string | null = null;
+
+    // Extrai a origem real da requisição para usar como fallback de redirect/webhook
+    const forwardedHost = request.headers.get("x-forwarded-host") || request.headers.get("host");
+    const forwardedProto = request.headers.get("x-forwarded-proto") || (forwardedHost?.includes("localhost") ? "http" : "https");
+    const requestOrigin = forwardedHost
+      ? `${forwardedProto}://${forwardedHost}`
+      : new URL(request.url).origin;
 
     // Se a forma de pagamento for online (PIX ou Cartão de Crédito), gera o checkout InfinitePay
     if (body.paymentMethod === "pix" || body.paymentMethod === "cartao") {
       const checkoutResult = await createInfinitePayCheckout(newBooking, {
-        chargeFull: Boolean(body.chargeFull)
+        chargeFull: Boolean(body.chargeFull),
+        baseUrl: requestOrigin
       });
 
       if (checkoutResult?.checkoutUrl) {
@@ -76,6 +85,9 @@ export async function POST(request: Request) {
             orderNsu: checkoutResult.orderNsu
           }
         });
+      } else {
+        paymentError =
+          "Não foi possível gerar o link de pagamento online no momento. Sua solicitação foi registrada e você pode finalizar pelo WhatsApp.";
       }
     }
 
@@ -112,7 +124,8 @@ export async function POST(request: Request) {
     return NextResponse.json({
       success: true,
       booking: newBooking,
-      checkoutUrl
+      checkoutUrl,
+      paymentError
     });
   } catch (error) {
     console.error("Erro ao criar reserva:", error);
