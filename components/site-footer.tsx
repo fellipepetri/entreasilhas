@@ -94,9 +94,6 @@ export function SiteFooter() {
                   <p className="text-white">
                     {footer?.baseSchedule || "Atendimento por reserva e planejamento prévio"}
                   </p>
-                  <p className="text-white">
-                    {footer?.baseEmail || "entreasilhasturismo@gmail.com"}
-                  </p>
                 </div>
               </div>
               <div>

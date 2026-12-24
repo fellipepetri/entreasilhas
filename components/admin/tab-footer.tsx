@@ -49,7 +49,7 @@ export function TabFooter({ data, onChange }: TabFooterProps) {
           <div>
             <p className="font-bold text-white mb-2">{data.baseTitle || "Base da operação"}</p>
             <p className="text-slate-300">{data.baseLocation}</p>
-            <p className="text-slate-400 text-[11px] mt-0.5">{data.baseEmail}</p>
+            <p className="text-slate-400 text-[11px] mt-0.5">{data.baseSchedule}</p>
           </div>
           <div>
             <p className="font-bold text-white mb-2">{data.newsletterTitle || "Receber novidades"}</p>
@@ -161,7 +161,7 @@ export function TabFooter({ data, onChange }: TabFooterProps) {
             />
           </div>
 
-          <div>
+          <div className="sm:col-span-2">
             <label className="block text-xs font-semibold text-slate-700 mb-1">
               Condição de Atendimento
             </label>
@@ -171,19 +171,6 @@ export function TabFooter({ data, onChange }: TabFooterProps) {
               onChange={(e) => handleUpdate("baseSchedule", e.target.value)}
               placeholder="Ex: Atendimento por reserva e planejamento prévio"
               className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-sea focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              E-mail para Contato
-            </label>
-            <input
-              type="email"
-              value={data.baseEmail}
-              onChange={(e) => handleUpdate("baseEmail", e.target.value)}
-              placeholder="entreasilhasturismo@gmail.com"
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-sea focus:outline-none font-mono"
             />
           </div>
         </div>
