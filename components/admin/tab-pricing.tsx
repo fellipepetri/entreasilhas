@@ -163,6 +163,45 @@ export function TabPricing({ pricing, bookingRoutes, onChange }: TabPricingProps
         </div>
       </div>
 
+      {/* Controle Global: Ativar/Desativar Pagamentos Online e Exibição de Valores */}
+      <div
+        className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl border transition-all ${
+          config.onlinePaymentEnabled
+            ? "border-emerald-200 bg-emerald-50/70"
+            : "border-amber-200 bg-amber-50/70"
+        }`}
+      >
+        <div className="space-y-1">
+          <p className="text-sm font-bold text-slate-900">
+            Pagamentos Online e Exibição de Valores no Site:{" "}
+            <strong
+              className={
+                config.onlinePaymentEnabled ? "text-emerald-700" : "text-amber-800"
+              }
+            >
+              {config.onlinePaymentEnabled ? "ATIVADO" : "DESATIVADO"}
+            </strong>
+          </p>
+          <p className="text-xs text-slate-600 max-w-2xl leading-relaxed">
+            {config.onlinePaymentEnabled
+              ? "Os valores calculados, PIX e Cartão de Crédito (InfinitePay) estão visíveis e ativos na página de agendamento e no modal de planejamento."
+              : "Nenhum valor ou método de pagamento online é exibido no site. Apenas a opção \"Reserva Assistida com a Equipe no WhatsApp\" fica disponível. Todas as tarifas abaixo permanecem salvas."}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => updateField("onlinePaymentEnabled", !config.onlinePaymentEnabled)}
+          className={`inline-flex items-center justify-center rounded-full px-5 py-2.5 text-xs font-bold transition cursor-pointer shrink-0 ${
+            config.onlinePaymentEnabled
+              ? "bg-white border border-slate-300 text-slate-800 hover:bg-slate-100"
+              : "bg-brand-deep text-white hover:bg-brand-tide"
+          }`}
+        >
+          {config.onlinePaymentEnabled ? "Desativar no site" : "Ativar no site"}
+        </button>
+      </div>
+
       <div className="grid gap-8 lg:grid-cols-[1fr_360px] items-start">
         {/* Coluna Principal: Formulários de Configuração */}
         <div className="space-y-8">

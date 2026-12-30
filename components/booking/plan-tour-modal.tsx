@@ -173,6 +173,8 @@ export function PlanTourModal({
     }
   }, [isOpen, routesList]);
 
+  const isOnlinePaymentEnabled = content?.pricing?.onlinePaymentEnabled === true;
+
   const selectedRoute =
     routesList.find((r) => r.id === selectedRouteId) || routesList[0] || BOOKING_ROUTES[0];
 
@@ -849,12 +851,14 @@ export function PlanTourModal({
                   {activeRouteTideStatus.statusLabel}
                 </span>
               </p>
-              <p className="text-xs text-brand-deep font-bold mt-1">
-                Estimativa: {formatBRL(priceBreakdown.totalAmount)}{" "}
-                <span className="font-normal text-slate-500">
-                  (sinal {priceBreakdown.depositPercent}%: {formatBRL(priceBreakdown.depositAmount)})
-                </span>
-              </p>
+              {isOnlinePaymentEnabled && (
+                <p className="text-xs text-brand-deep font-bold mt-1">
+                  Estimativa: {formatBRL(priceBreakdown.totalAmount)}{" "}
+                  <span className="font-normal text-slate-500">
+                    (sinal {priceBreakdown.depositPercent}%: {formatBRL(priceBreakdown.depositAmount)})
+                  </span>
+                </p>
+              )}
             </div>
 
             <div className="flex items-center gap-2.5 w-full sm:w-auto">

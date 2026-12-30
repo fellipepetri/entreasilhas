@@ -18,6 +18,8 @@ export async function POST(request: Request) {
 
     // Calcula o valor autoritativo no servidor usando as tarifas configuradas no painel admin
     const siteContent = await getSiteContent();
+    const isOnlinePaymentEnabled = siteContent.pricing?.onlinePaymentEnabled === true;
+    const requestedPaymentMethod = isOnlinePaymentEnabled ? body.paymentMethod : "whatsapp";
     const adults = Math.max(1, Number(body.adults) || 2);
     const children = Math.max(0, Number(body.children) || 0);
     const includeSunset = Boolean(body.includeSunset);
@@ -69,9 +71,9 @@ export async function POST(request: Request) {
         paidAmount: 0,
         remainingAmount: totalAmount,
         paymentMethod:
-          body.paymentMethod === "pix"
+          requestedPaymentMethod === "pix"
             ? "PIX"
-            : body.paymentMethod === "cartao"
+            : requestedPaymentMethod === "cartao"
             ? "Cartão de Crédito"
             : "WhatsApp",
         paymentStatus,
@@ -79,7 +81,9 @@ export async function POST(request: Request) {
         orderNsu: bookingCode
       },
       bookingStatus: "confirmado",
-      notes: `Agendamento online. Base: R$ ${priceBreakdown.basePrice}. ${seasonNote} Roteiro: ${priceBreakdown.routeAdjustment >= 0 ? "+" : ""}R$ ${priceBreakdown.routeAdjustment}. Sinal: R$ ${depositAmount} (${priceBreakdown.depositPercent}%).`,
+      notes: isOnlinePaymentEnabled
+        ? `Agendamento online. Base: R$ ${priceBreakdown.basePrice}. ${seasonNote} Roteiro: ${priceBreakdown.routeAdjustment >= 0 ? "+" : ""}R$ ${priceBreakdown.routeAdjustment}. Sinal: R$ ${depositAmount} (${priceBreakdown.depositPercent}%).`
+        : "Agendamento online via Reserva Assistida no WhatsApp (pagamento online desativado).",
       clientNotes: body.observacoes || ""
     });
 
@@ -93,8 +97,8 @@ export async function POST(request: Request) {
       ? `${forwardedProto}://${forwardedHost}`
       : new URL(request.url).origin;
 
-    // Se a forma de pagamento for online (PIX ou Cartão de Crédito), gera o checkout InfinitePay
-    if (body.paymentMethod === "pix" || body.paymentMethod === "cartao") {
+    // Se o pagamento online estiver ativado e a forma escolhida for PIX ou Cartão, gera o checkout InfinitePay
+    if (isOnlinePaymentEnabled && (requestedPaymentMethod === "pix" || requestedPaymentMethod === "cartao")) {
       const checkoutResult = await createInfinitePayCheckout(newBooking, {
         chargeFull: Boolean(body.chargeFull),
         chargeAmount: depositAmount,

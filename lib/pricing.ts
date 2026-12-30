@@ -20,6 +20,7 @@ export interface SeasonPriceRule {
 }
 
 export interface PricingConfig {
+  onlinePaymentEnabled?: boolean;  // Controla se valores e checkout online (InfinitePay) aparecem no site
   basePrice: number;               // Valor base para a quantidade mínima de pessoas (ex: casal)
   minGuests: number;               // Quantidade mínima incluída no valor base (ex: 2)
   extraAdultPrice: number;         // Valor por adulto adicional além do mínimo
@@ -32,6 +33,7 @@ export interface PricingConfig {
 }
 
 export const DEFAULT_PRICING_CONFIG: PricingConfig = {
+  onlinePaymentEnabled: false,
   basePrice: 1800,
   minGuests: 2,
   extraAdultPrice: 250,
@@ -160,6 +162,10 @@ export function normalizePricingConfig(
 ): PricingConfig {
   if (!raw) return DEFAULT_PRICING_CONFIG;
   return {
+    onlinePaymentEnabled:
+      typeof raw.onlinePaymentEnabled === "boolean"
+        ? raw.onlinePaymentEnabled
+        : false,
     basePrice:
       typeof raw.basePrice === "number" && Number.isFinite(raw.basePrice) && raw.basePrice >= 0
         ? raw.basePrice

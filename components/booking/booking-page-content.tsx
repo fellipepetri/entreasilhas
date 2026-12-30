@@ -144,6 +144,24 @@ export function BookingPageContent() {
 
   const formId = useId();
 
+  // Pagamento online e exibição de valores controlados pelo painel admin (desativado por padrão)
+  const isOnlinePaymentEnabled = content?.pricing?.onlinePaymentEnabled === true;
+  const availablePaymentMethods = useMemo(
+    () =>
+      isOnlinePaymentEnabled
+        ? PAYMENT_METHODS
+        : PAYMENT_METHODS.filter((m) => m.id === "whatsapp"),
+    [isOnlinePaymentEnabled]
+  );
+  const effectivePaymentMethod: "pix" | "cartao" | "whatsapp" =
+    isOnlinePaymentEnabled ? paymentMethod : "whatsapp";
+
+  useEffect(() => {
+    if (!isOnlinePaymentEnabled && paymentMethod !== "whatsapp") {
+      setPaymentMethod("whatsapp");
+    }
+  }, [isOnlinePaymentEnabled, paymentMethod]);
+
   // Roteiro ativo
   const currentRoute: BookingRouteOption =
     routesList.find((r) => r.id === selectedRouteId) || routesList[0] || BOOKING_ROUTES[0];
@@ -417,7 +435,7 @@ export function BookingPageContent() {
           children,
           includeSunset,
           lunchPreference: selectedLunchObj?.title || lunchPreference,
-          paymentMethod
+          paymentMethod: effectivePaymentMethod
         })
       });
 
@@ -455,7 +473,7 @@ export function BookingPageContent() {
 
   // Mensagem pré-formatada para o WhatsApp
   const selectedLunchObj = LUNCH_PREFERENCES.find((l) => l.id === lunchPreference);
-  const selectedPaymentObj = PAYMENT_METHODS.find((p) => p.id === paymentMethod);
+  const selectedPaymentObj = PAYMENT_METHODS.find((p) => p.id === effectivePaymentMethod);
 
   const whatsappMessage = `*SOLICITAÇÃO DE AGENDAMENTO — ENTRE AS ILHAS*
 Reserva: *#${submittedBookingCode || "NOVA"}*
@@ -465,9 +483,12 @@ Reserva: *#${submittedBookingCode || "NOVA"}*
 • *Data:* ${formattedDateDisplay}
 • *Horário:* ${includeSunset ? "09:00h às 17:30h (Com Pôr do Sol)" : "09:00h às 16:00h (Padrão)"}
 • *Passageiros:* ${adults} adulto(s)${children > 0 ? ` e ${children} criança(s)` : ""} (Total: ${adults + children})
-• *Almoço:* ${selectedLunchObj?.title || lunchPreference}
-• *Valor Estimado:* ${formatBRL(priceBreakdown.totalAmount)} (Sinal ${priceBreakdown.depositPercent}%: ${formatBRL(priceBreakdown.depositAmount)})
-• *Forma de Pagamento:* ${selectedPaymentObj?.title || paymentMethod}
+• *Almoço:* ${selectedLunchObj?.title || lunchPreference}${
+    isOnlinePaymentEnabled
+      ? `\n• *Valor Estimado:* ${formatBRL(priceBreakdown.totalAmount)} (Sinal ${priceBreakdown.depositPercent}%: ${formatBRL(priceBreakdown.depositAmount)})`
+      : ""
+  }
+• *Forma de Pagamento:* ${selectedPaymentObj?.title || effectivePaymentMethod}
 
 *DADOS DO TITULAR (CHARTER):*
 • *Nome:* ${nome}
@@ -1378,8 +1399,8 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                 </div>
 
                 <div className="grid gap-3.5">
-                  {PAYMENT_METHODS.map((method) => {
-                    const isSelected = method.id === paymentMethod;
+                  {availablePaymentMethods.map((method) => {
+                    const isSelected = method.id === effectivePaymentMethod;
                     return (
                       <label
                         key={method.id}
@@ -1494,7 +1515,8 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                   </div>
                 </div>
 
-                {/* Detalhamento Dinâmico de Valores */}
+                {/* Detalhamento Dinâmico de Valores (exibido somente quando ativado no painel) */}
+                {isOnlinePaymentEnabled && (
                 <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
                   <div className="flex items-center justify-between text-slate-600">
                     <span>Valor base</span>
@@ -1548,6 +1570,7 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                     <span>{formatBRL(priceBreakdown.remainingAmount)}</span>
                   </div>
                 </div>
+                )}
 
                 {/* Almoço Selecionado */}
                 <div className="text-xs">
@@ -1584,12 +1607,12 @@ Olá equipe Entre as Ilhas! Acabei de preencher o agendamento no site e gostaria
                     <>
                       <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                       <span>
-                        {paymentMethod === "whatsapp"
+                        {effectivePaymentMethod === "whatsapp"
                           ? "Registrando Solicitação..."
                           : "Gerando Pagamento Seguro InfinitePay..."}
                       </span>
                     </>
-                  ) : paymentMethod === "whatsapp" ? (
+                  ) : effectivePaymentMethod === "whatsapp" ? (
                     <>
                       <WhatsAppIcon className="w-5 h-5 shrink-0" />
                       <span>Confirmar e Enviar para WhatsApp</span>
