@@ -7,15 +7,18 @@ import { CheckIcon, CloseIcon, SearchIcon } from "@/components/ui/icons";
 interface AgendaHistoryViewProps {
   bookings: BookingItem[];
   onSelectBooking: (booking: BookingItem) => void;
+  onClearHistory?: () => Promise<void>;
   showFinancials?: boolean;
 }
 
 export function AgendaHistoryView({
   bookings,
   onSelectBooking,
+  onClearHistory,
   showFinancials = false
 }: AgendaHistoryViewProps) {
   const [searchTerm, setSearchTerm] = useState("");
+  const [isClearing, setIsClearing] = useState(false);
   const todayStr = new Date().toISOString().split("T")[0];
 
   const formatCurrency = (val: number) =>
@@ -162,23 +165,47 @@ export function AgendaHistoryView({
           </p>
         </div>
 
-        <div className="relative w-full sm:w-72">
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Filtrar histórico..."
-            className="w-full rounded-xl border border-white/15 bg-white/5 py-2 pl-9 pr-8 text-xs text-white placeholder-slate-400 focus:border-cyan-400 focus:outline-none"
-          />
-          <SearchIcon className="h-3.5 w-3.5 absolute left-3 top-2.5 text-slate-400 pointer-events-none" />
-          {searchTerm && (
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
+          <div className="relative w-full sm:w-64">
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Filtrar histórico..."
+              className="w-full rounded-xl border border-white/15 bg-white/5 py-2 pl-9 pr-8 text-xs text-white placeholder-slate-400 focus:border-cyan-400 focus:outline-none"
+            />
+            <SearchIcon className="h-3.5 w-3.5 absolute left-3 top-2.5 text-slate-400 pointer-events-none" />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm("")}
+                aria-label="Limpar busca"
+                className="absolute right-2.5 top-2 text-slate-400 hover:text-white cursor-pointer"
+              >
+                <CloseIcon className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+
+          {onClearHistory && realizedList.length > 0 && (
             <button
               type="button"
-              onClick={() => setSearchTerm("")}
-              aria-label="Limpar busca"
-              className="absolute right-2.5 top-2 text-slate-400 hover:text-white cursor-pointer"
+              disabled={isClearing}
+              onClick={async () => {
+                const confirmed = window.confirm(
+                  `Tem certeza que deseja limpar todo o Histórico de Realizados? (${realizedList.length} registro(s) serão removidos permanentemente)`
+                );
+                if (!confirmed) return;
+                setIsClearing(true);
+                try {
+                  await onClearHistory();
+                } finally {
+                  setIsClearing(false);
+                }
+              }}
+              className="min-h-[36px] rounded-xl border border-rose-500/40 bg-rose-500/15 px-3.5 py-2 text-xs font-bold text-rose-300 transition hover:bg-rose-500 hover:text-white disabled:opacity-50 cursor-pointer whitespace-nowrap"
             >
-              <CloseIcon className="h-3.5 w-3.5" />
+              {isClearing ? "Limpando..." : "Limpar Histórico"}
             </button>
           )}
         </div>

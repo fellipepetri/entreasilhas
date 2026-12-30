@@ -137,6 +137,22 @@ export async function deleteBooking(id: string): Promise<boolean> {
   return false;
 }
 
+export async function clearRealizedBookings(): Promise<number> {
+  const current = await getBookingsData();
+  const todayStr = new Date().toISOString().split("T")[0];
+  const initialLen = current.bookings.length;
+
+  current.bookings = current.bookings.filter(
+    (b) => !(b.bookingStatus === "realizado" || (b.bookingStatus === "confirmado" && b.date < todayStr))
+  );
+
+  const removedCount = initialLen - current.bookings.length;
+  if (removedCount > 0) {
+    await saveBookingsData(current);
+  }
+  return removedCount;
+}
+
 export async function toggleDateBlock(date: string, reason?: string): Promise<boolean> {
   const current = await getBookingsData();
   const existingIndex = current.blockedDates.findIndex((b) => b.date === date);

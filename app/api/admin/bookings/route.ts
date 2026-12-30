@@ -6,6 +6,7 @@ import {
   updateBooking,
   createBooking,
   deleteBooking,
+  clearRealizedBookings,
   toggleDateBlock
 } from "@/lib/booking-store";
 
@@ -164,6 +165,22 @@ export async function DELETE(request: Request) {
 
   try {
     const { searchParams } = new URL(request.url);
+    const action = searchParams.get("action");
+
+    if (action === "clear_history") {
+      const removedCount = await clearRealizedBookings();
+      const data = await getBookingsData();
+      return NextResponse.json({
+        success: true,
+        removedCount,
+        message:
+          removedCount > 0
+            ? `${removedCount} registro(s) do histórico removido(s) com sucesso.`
+            : "O histórico já estava vazio.",
+        data
+      });
+    }
+
     const id = searchParams.get("id");
 
     if (!id) {

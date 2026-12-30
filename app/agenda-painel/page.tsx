@@ -156,6 +156,24 @@ export default function AgendaPainelPage() {
     }
   };
 
+  // Limpar Histórico de Realizados
+  const handleClearHistory = async () => {
+    try {
+      const res = await fetch("/api/admin/bookings?action=clear_history", {
+        method: "DELETE"
+      });
+      const json = await res.json();
+      if (res.ok && json.success) {
+        setStoreData(json.data);
+        showToast(json.message || "Histórico limpo com sucesso!");
+      } else {
+        showToast(json.error || "Erro ao limpar histórico.");
+      }
+    } catch {
+      showToast("Erro ao limpar histórico.");
+    }
+  };
+
   // Atalho ao clicar em um card de métrica
   const handleMetricCardClick = (filterId: string) => {
     if (filterId === "realizado") {
@@ -319,6 +337,7 @@ export default function AgendaPainelPage() {
               bookings={bookingsList}
               showFinancials={showFinancials}
               onSelectBooking={(bk) => setSelectedBookingForModal(bk)}
+              onClearHistory={handleClearHistory}
             />
           </section>
         )}
