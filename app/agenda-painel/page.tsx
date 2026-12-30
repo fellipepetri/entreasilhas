@@ -9,9 +9,13 @@ import { AgendaListView } from "@/components/agenda-painel/agenda-list-view";
 import { AgendaHistoryView } from "@/components/agenda-painel/agenda-history-view";
 import { ClientDetailsModal } from "@/components/agenda-painel/client-details-modal";
 import { NewBookingModal } from "@/components/agenda-painel/new-booking-modal";
+import { useSiteContent } from "@/lib/use-site-content";
 import type { BookingItem, BookingStoreData } from "@/lib/booking-types";
 
 export default function AgendaPainelPage() {
+  const { content } = useSiteContent();
+  const showFinancials = content?.pricing?.onlinePaymentEnabled === true;
+
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [currentUser, setCurrentUser] = useState("admin");
 
@@ -205,6 +209,7 @@ export default function AgendaPainelPage() {
       {/* Header Fixo */}
       <AgendaHeader
         currentUserName={currentUser}
+        showFinancials={showFinancials}
         onLogout={handleLogout}
         onOpenNewBookingModal={() => {
           setNewBookingInitialDate(undefined);
@@ -213,56 +218,60 @@ export default function AgendaPainelPage() {
       />
 
       {/* Conteúdo Principal */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-7">
+      <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 lg:p-8 space-y-5 sm:space-y-7">
         {/* Métricas Informativas do Topo */}
         <section aria-label="Métricas Principais">
           <AgendaMetrics
             bookings={bookingsList}
+            showFinancials={showFinancials}
             onSelectFilter={handleMetricCardClick}
             activeFilter={activeTab === "historico" ? "realizado" : activeListFilter}
           />
         </section>
 
         {/* Barra de Abas Principais de Visualização */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
-          <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-slate-900/80 p-1.5 backdrop-blur-md">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3.5 sm:pb-4">
+          <div className="grid grid-cols-3 sm:flex items-center gap-1 sm:gap-2 w-full sm:w-auto rounded-2xl border border-white/10 bg-slate-900/80 p-1 sm:p-1.5 backdrop-blur-md">
             <button
               type="button"
               onClick={() => setActiveTab("calendario")}
               className={[
-                "inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition cursor-pointer",
+                "inline-flex items-center justify-center gap-2 rounded-xl px-2 sm:px-4 py-2.5 sm:py-2 text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap",
                 activeTab === "calendario"
                   ? "bg-[linear-gradient(135deg,#16c2c0,#1498d5)] text-white shadow-md"
                   : "text-slate-400 hover:text-white hover:bg-white/5"
               ].join(" ")}
             >
-              <span>Calendário Interativo</span>
+              <span className="sm:hidden">Calendário</span>
+              <span className="hidden sm:inline">Calendário Interativo</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab("lista")}
               className={[
-                "inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition cursor-pointer",
+                "inline-flex items-center justify-center gap-2 rounded-xl px-2 sm:px-4 py-2.5 sm:py-2 text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap",
                 activeTab === "lista"
                   ? "bg-[linear-gradient(135deg,#16c2c0,#1498d5)] text-white shadow-md"
                   : "text-slate-400 hover:text-white hover:bg-white/5"
               ].join(" ")}
             >
-              <span>Lista & Financeiro</span>
+              <span className="sm:hidden">Lista</span>
+              <span className="hidden sm:inline">{showFinancials ? "Lista & Financeiro" : "Lista de Reservas"}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab("historico")}
               className={[
-                "inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition cursor-pointer",
+                "inline-flex items-center justify-center gap-2 rounded-xl px-2 sm:px-4 py-2.5 sm:py-2 text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap",
                 activeTab === "historico"
                   ? "bg-[linear-gradient(135deg,#16c2c0,#1498d5)] text-white shadow-md"
                   : "text-slate-400 hover:text-white hover:bg-white/5"
               ].join(" ")}
             >
-              <span>Histórico de Realizados</span>
+              <span className="sm:hidden">Histórico</span>
+              <span className="hidden sm:inline">Histórico de Realizados</span>
             </button>
           </div>
 
@@ -284,6 +293,7 @@ export default function AgendaPainelPage() {
             <AgendaCalendarView
               bookings={bookingsList}
               blockedDates={blockedDatesList}
+              showFinancials={showFinancials}
               onSelectBooking={(bk) => setSelectedBookingForModal(bk)}
               onOpenNewBookingWithDate={handleOpenNewBookingWithDate}
               onToggleBlockDate={handleToggleBlockDate}
@@ -292,9 +302,10 @@ export default function AgendaPainelPage() {
         )}
 
         {activeTab === "lista" && (
-          <section aria-label="Lista de Reservas e Financeiro">
+          <section aria-label={showFinancials ? "Lista de Reservas e Financeiro" : "Lista de Reservas"}>
             <AgendaListView
               bookings={bookingsList}
+              showFinancials={showFinancials}
               onSelectBooking={(bk) => setSelectedBookingForModal(bk)}
               onUpdateBooking={handleUpdateBooking}
               initialFilter={activeListFilter}
@@ -306,6 +317,7 @@ export default function AgendaPainelPage() {
           <section aria-label="Histórico de Passeios Realizados">
             <AgendaHistoryView
               bookings={bookingsList}
+              showFinancials={showFinancials}
               onSelectBooking={(bk) => setSelectedBookingForModal(bk)}
             />
           </section>
@@ -316,6 +328,7 @@ export default function AgendaPainelPage() {
       <ClientDetailsModal
         booking={selectedBookingForModal}
         isOpen={selectedBookingForModal !== null}
+        showFinancials={showFinancials}
         onClose={() => setSelectedBookingForModal(null)}
         onUpdateBooking={handleUpdateBooking}
       />
@@ -323,6 +336,7 @@ export default function AgendaPainelPage() {
       {/* Modal de Nova Reserva ou Bloqueio de Data */}
       <NewBookingModal
         isOpen={isNewBookingModalOpen}
+        showFinancials={showFinancials}
         onClose={() => setIsNewBookingModalOpen(false)}
         initialDate={newBookingInitialDate}
         onCreateBooking={handleCreateBooking}

@@ -7,11 +7,13 @@ import { CheckIcon, CloseIcon, SearchIcon } from "@/components/ui/icons";
 interface AgendaHistoryViewProps {
   bookings: BookingItem[];
   onSelectBooking: (booking: BookingItem) => void;
+  showFinancials?: boolean;
 }
 
 export function AgendaHistoryView({
   bookings,
-  onSelectBooking
+  onSelectBooking,
+  showFinancials = false
 }: AgendaHistoryViewProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const todayStr = new Date().toISOString().split("T")[0];
@@ -75,11 +77,28 @@ export function AgendaHistoryView({
   const avgPassengers =
     realizedList.length > 0 ? (totalPassengersEmbarcados / realizedList.length).toFixed(1) : "0";
 
+  // Roteiro mais realizado (exibido no lugar do faturamento quando valores estão desativados)
+  const topTour = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const b of realizedList) {
+      counts.set(b.tourTitle, (counts.get(b.tourTitle) || 0) + 1);
+    }
+    let bestTitle = "Nenhum";
+    let bestCount = 0;
+    for (const [title, count] of counts.entries()) {
+      if (count > bestCount) {
+        bestTitle = title;
+        bestCount = count;
+      }
+    }
+    return { title: bestTitle, count: bestCount };
+  }, [realizedList]);
+
   return (
     <div className="space-y-6">
       {/* Topo com Estatísticas Históricas */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/10 rounded-2xl border border-white/10 bg-slate-900/60 overflow-hidden">
-        <div className="p-4 sm:p-5">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-white/10 rounded-2xl border border-white/10 overflow-hidden">
+        <div className="p-3.5 sm:p-5 bg-slate-900">
           <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Passeios Concluídos</span>
           <p className="text-2xl sm:text-3xl font-extrabold text-blue-300 mt-1">
             {realizedList.length}
@@ -89,17 +108,29 @@ export function AgendaHistoryView({
           </span>
         </div>
 
-        <div className="p-4 sm:p-5">
-          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Faturamento Realizado</span>
-          <p className="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1 truncate">
-            {formatCurrency(totalRealizedRevenue)}
-          </p>
-          <span className="text-[11px] text-slate-400 block mt-1">
-            100% recebido e liquidado
-          </span>
-        </div>
+        {showFinancials ? (
+          <div className="p-3.5 sm:p-5 bg-slate-900">
+            <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Faturamento Realizado</span>
+            <p className="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1 truncate">
+              {formatCurrency(totalRealizedRevenue)}
+            </p>
+            <span className="text-[11px] text-slate-400 block mt-1">
+              100% recebido e liquidado
+            </span>
+          </div>
+        ) : (
+          <div className="p-3.5 sm:p-5 bg-slate-900">
+            <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Roteiro Mais Pedido</span>
+            <p className="text-base sm:text-lg font-extrabold text-emerald-400 mt-1.5 line-clamp-1" title={topTour.title}>
+              {topTour.title}
+            </p>
+            <span className="text-[11px] text-slate-400 block mt-1">
+              {topTour.count > 0 ? `${topTour.count} passeio(s) concluído(s)` : "Sem registros"}
+            </span>
+          </div>
+        )}
 
-        <div className="p-4 sm:p-5">
+        <div className="p-3.5 sm:p-5 bg-slate-900">
           <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Passageiros Embarcados</span>
           <p className="text-2xl sm:text-3xl font-extrabold text-cyan-300 mt-1">
             {totalPassengersEmbarcados}
@@ -109,7 +140,7 @@ export function AgendaHistoryView({
           </span>
         </div>
 
-        <div className="p-4 sm:p-5">
+        <div className="p-3.5 sm:p-5 bg-slate-900">
           <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Média p/ Passeio</span>
           <p className="text-2xl sm:text-3xl font-extrabold text-amber-300 mt-1">
             {avgPassengers} <span className="text-sm font-normal text-slate-400">pessoas</span>
@@ -202,17 +233,31 @@ export function AgendaHistoryView({
                   </div>
                 </button>
 
-                {/* Resumo Financeiro e Ação */}
+                {/* Resumo Financeiro ou Operacional e Ação */}
                 <div className="flex items-center justify-between sm:justify-end gap-5 border-t sm:border-t-0 border-white/10 pt-3 sm:pt-0">
-                  <div className="text-left sm:text-right">
-                    <span className="text-xs text-slate-400 block">Total Quitado</span>
-                    <span className="text-base sm:text-lg font-extrabold text-emerald-400">
-                      {formatCurrency(bk.financial.totalAmount)}
-                    </span>
-                    <span className="text-[10px] text-slate-400 block">
-                      {bk.financial.paymentMethod} • {bk.guests.totalGuests} passageiros
-                    </span>
-                  </div>
+                  {showFinancials ? (
+                    <div className="text-left sm:text-right">
+                      <span className="text-xs text-slate-400 block">Total Quitado</span>
+                      <span className="text-base sm:text-lg font-extrabold text-emerald-400">
+                        {formatCurrency(bk.financial.totalAmount)}
+                      </span>
+                      <span className="text-[10px] text-slate-400 block">
+                        {bk.financial.paymentMethod} • {bk.guests.totalGuests} passageiros
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="text-left sm:text-right max-w-[220px]">
+                      <span className="text-xs text-slate-300 block truncate">
+                        {bk.guests.adults} ad.{bk.guests.children > 0 ? ` + ${bk.guests.children} cr.` : ""} ({bk.guests.totalGuests} pessoas)
+                      </span>
+                      <span className="text-[11px] text-cyan-300 font-semibold block truncate mt-0.5">
+                        {bk.lunchPreference || "Almoço a definir"}
+                      </span>
+                      <span className="text-[10px] text-slate-400 block mt-0.5">
+                        {bk.time}
+                      </span>
+                    </div>
+                  )}
 
                   <button
                     type="button"

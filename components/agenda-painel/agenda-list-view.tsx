@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import type { BookingItem, PaymentStatus, BookingStatus } from "@/lib/booking-types";
+import { useState, useMemo, useEffect } from "react";
+import type { BookingItem } from "@/lib/booking-types";
 import {
   AnchorIcon,
   ArrowUpRightIcon,
@@ -18,16 +18,21 @@ interface AgendaListViewProps {
   onSelectBooking: (booking: BookingItem) => void;
   onUpdateBooking: (id: string, partial: Partial<BookingItem>) => Promise<void>;
   initialFilter?: string;
+  showFinancials?: boolean;
 }
 
 export function AgendaListView({
   bookings,
   onSelectBooking,
-  onUpdateBooking,
-  initialFilter = "todos"
+  initialFilter = "todos",
+  showFinancials = false
 }: AgendaListViewProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedFilter, setSelectedFilter] = useState(initialFilter);
+
+  useEffect(() => {
+    setSelectedFilter(initialFilter);
+  }, [initialFilter]);
 
   const todayStr = new Date().toISOString().split("T")[0];
 
@@ -74,13 +79,22 @@ export function AgendaListView({
       if (selectedFilter === "proximos") {
         return bk.bookingStatus === "confirmado" && bk.date >= todayStr;
       }
-      if (selectedFilter === "pago_total") {
+      if (selectedFilter === "por_do_sol") {
+        return bk.bookingStatus === "confirmado" && bk.includeSunset;
+      }
+      if (selectedFilter === "com_observacoes") {
+        return (
+          bk.bookingStatus !== "cancelado" &&
+          (Boolean(bk.clientNotes?.trim()) || Boolean(bk.notes?.trim()))
+        );
+      }
+      if (showFinancials && selectedFilter === "pago_total") {
         return bk.financial.paymentStatus === "pago_total" && bk.bookingStatus !== "cancelado";
       }
-      if (selectedFilter === "pago_parcial") {
+      if (showFinancials && selectedFilter === "pago_parcial") {
         return bk.financial.paymentStatus === "pago_parcial" && bk.bookingStatus !== "cancelado";
       }
-      if (selectedFilter === "pendente") {
+      if (showFinancials && selectedFilter === "pendente") {
         return bk.financial.paymentStatus === "pendente" && bk.bookingStatus !== "cancelado";
       }
       if (selectedFilter === "realizado") {
@@ -92,46 +106,79 @@ export function AgendaListView({
 
       return true;
     });
-  }, [bookings, searchTerm, selectedFilter, todayStr]);
+  }, [bookings, searchTerm, selectedFilter, todayStr, showFinancials]);
 
   // Ordena por data decrescente (mais recente primeiro)
   const sortedBookings = useMemo(() => {
     return [...filteredBookings].sort((a, b) => b.date.localeCompare(a.date));
   }, [filteredBookings]);
 
-  const filterTabs = [
-    { id: "todos", label: "Todos", count: bookings.length },
-    {
-      id: "proximos",
-      label: "Próximos",
-      count: bookings.filter((b) => b.bookingStatus === "confirmado" && b.date >= todayStr).length
-    },
-    {
-      id: "pago_total",
-      label: "100% Pago (Total)",
-      count: bookings.filter((b) => b.financial.paymentStatus === "pago_total" && b.bookingStatus !== "cancelado").length
-    },
-    {
-      id: "pago_parcial",
-      label: "50% Pago (Sinal)",
-      count: bookings.filter((b) => b.financial.paymentStatus === "pago_parcial" && b.bookingStatus !== "cancelado").length
-    },
-    {
-      id: "pendente",
-      label: "Falta Pagar",
-      count: bookings.filter((b) => b.financial.paymentStatus === "pendente" && b.bookingStatus !== "cancelado").length
-    },
-    {
-      id: "realizado",
-      label: "Realizados",
-      count: bookings.filter((b) => b.bookingStatus === "realizado" || (b.bookingStatus === "confirmado" && b.date < todayStr)).length
-    },
-    {
-      id: "cancelado",
-      label: "Cancelados",
-      count: bookings.filter((b) => b.bookingStatus === "cancelado").length
-    }
-  ];
+  const filterTabs = showFinancials
+    ? [
+        { id: "todos", label: "Todos", count: bookings.length },
+        {
+          id: "proximos",
+          label: "Próximos",
+          count: bookings.filter((b) => b.bookingStatus === "confirmado" && b.date >= todayStr).length
+        },
+        {
+          id: "pago_total",
+          label: "100% Pago (Total)",
+          count: bookings.filter((b) => b.financial.paymentStatus === "pago_total" && b.bookingStatus !== "cancelado").length
+        },
+        {
+          id: "pago_parcial",
+          label: "50% Pago (Sinal)",
+          count: bookings.filter((b) => b.financial.paymentStatus === "pago_parcial" && b.bookingStatus !== "cancelado").length
+        },
+        {
+          id: "pendente",
+          label: "Falta Pagar",
+          count: bookings.filter((b) => b.financial.paymentStatus === "pendente" && b.bookingStatus !== "cancelado").length
+        },
+        {
+          id: "realizado",
+          label: "Realizados",
+          count: bookings.filter((b) => b.bookingStatus === "realizado" || (b.bookingStatus === "confirmado" && b.date < todayStr)).length
+        },
+        {
+          id: "cancelado",
+          label: "Cancelados",
+          count: bookings.filter((b) => b.bookingStatus === "cancelado").length
+        }
+      ]
+    : [
+        { id: "todos", label: "Todos", count: bookings.length },
+        {
+          id: "proximos",
+          label: "Próximos",
+          count: bookings.filter((b) => b.bookingStatus === "confirmado" && b.date >= todayStr).length
+        },
+        {
+          id: "por_do_sol",
+          label: "Pôr do Sol",
+          count: bookings.filter((b) => b.bookingStatus === "confirmado" && b.includeSunset).length
+        },
+        {
+          id: "com_observacoes",
+          label: "Com Observações",
+          count: bookings.filter(
+            (b) =>
+              b.bookingStatus !== "cancelado" &&
+              (Boolean(b.clientNotes?.trim()) || Boolean(b.notes?.trim()))
+          ).length
+        },
+        {
+          id: "realizado",
+          label: "Realizados",
+          count: bookings.filter((b) => b.bookingStatus === "realizado" || (b.bookingStatus === "confirmado" && b.date < todayStr)).length
+        },
+        {
+          id: "cancelado",
+          label: "Cancelados",
+          count: bookings.filter((b) => b.bookingStatus === "cancelado").length
+        }
+      ];
 
   const getStatusBadge = (bk: BookingItem) => {
     const isPast = bk.date < todayStr;
@@ -148,6 +195,13 @@ export function AgendaListView({
       return {
         label: "Realizado",
         color: "bg-blue-500/20 text-blue-300 border-blue-500/30"
+      };
+    }
+
+    if (!showFinancials) {
+      return {
+        label: "Confirmado",
+        color: "bg-cyan-500/20 text-cyan-300 border-cyan-500/30"
       };
     }
 
@@ -202,7 +256,7 @@ export function AgendaListView({
         </div>
 
         {/* Abas de Filtros Rápidos */}
-        <div className="flex flex-wrap items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+        <div className="flex flex-nowrap md:flex-wrap items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 -mx-1 px-1">
           {filterTabs.map((tab) => {
             const isActive = selectedFilter === tab.id;
             return (
@@ -211,7 +265,7 @@ export function AgendaListView({
                 type="button"
                 onClick={() => setSelectedFilter(tab.id)}
                 className={[
-                  "inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition whitespace-nowrap cursor-pointer border",
+                  "inline-flex items-center gap-1.5 min-h-[38px] rounded-xl px-3.5 py-2 text-xs font-bold transition whitespace-nowrap shrink-0 cursor-pointer border",
                   isActive
                     ? "bg-cyan-500 text-slate-950 border-cyan-400 shadow-md"
                     : "bg-white/5 text-slate-300 border-white/10 hover:bg-white/10 hover:text-white"
@@ -315,41 +369,65 @@ export function AgendaListView({
                     </div>
                   </button>
 
-                  {/* Bloco 2: Financeiro Detalhado & Barra de Progresso */}
+                  {/* Bloco 2: Financeiro Detalhado OU Resumo Operacional */}
                   <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 lg:gap-6 border-t lg:border-t-0 border-white/10 pt-3 lg:pt-0">
-                    <div className="text-left sm:text-right min-w-[130px]">
-                      <div className="text-xs text-slate-400">
-                        Total: <strong className="text-white">{formatCurrency(bk.financial.totalAmount)}</strong>
-                      </div>
+                    {showFinancials ? (
+                      <div className="text-left sm:text-right min-w-[130px]">
+                        <div className="text-xs text-slate-400">
+                          Total: <strong className="text-white">{formatCurrency(bk.financial.totalAmount)}</strong>
+                        </div>
 
-                      <div className="text-xs font-bold mt-0.5">
-                        {bk.financial.remainingAmount === 0 ? (
-                          <span className="text-emerald-400">100% Quitado</span>
-                        ) : (
-                          <span className="text-rose-400">
-                            Falta: {formatCurrency(bk.financial.remainingAmount)}
-                          </span>
-                        )}
-                      </div>
+                        <div className="text-xs font-bold mt-0.5">
+                          {bk.financial.remainingAmount === 0 ? (
+                            <span className="text-emerald-400">100% Quitado</span>
+                          ) : (
+                            <span className="text-rose-400">
+                              Falta: {formatCurrency(bk.financial.remainingAmount)}
+                            </span>
+                          )}
+                        </div>
 
-                      {/* Mini Barra de Progresso do Pagamento */}
-                      <div className="mt-1.5 h-1.5 w-full sm:w-28 bg-white/10 rounded-full overflow-hidden">
-                        <div
-                          className={[
-                            "h-full rounded-full transition-all duration-500",
-                            percentPaid === 100
-                              ? "bg-emerald-400"
-                              : percentPaid >= 50
-                              ? "bg-amber-400"
-                              : "bg-rose-500"
-                          ].join(" ")}
-                          style={{ width: `${percentPaid}%` }}
-                        />
+                        {/* Mini Barra de Progresso do Pagamento */}
+                        <div className="mt-1.5 h-1.5 w-full sm:w-28 bg-white/10 rounded-full overflow-hidden">
+                          <div
+                            className={[
+                              "h-full rounded-full transition-all duration-500",
+                              percentPaid === 100
+                                ? "bg-emerald-400"
+                                : percentPaid >= 50
+                                ? "bg-amber-400"
+                                : "bg-rose-500"
+                            ].join(" ")}
+                            style={{ width: `${percentPaid}%` }}
+                          />
+                        </div>
+                        <span className="text-[10px] text-slate-400 block mt-0.5">
+                          {percentPaid}% pago ({bk.financial.paymentMethod})
+                        </span>
                       </div>
-                      <span className="text-[10px] text-slate-400 block mt-0.5">
-                        {percentPaid}% pago ({bk.financial.paymentMethod})
-                      </span>
-                    </div>
+                    ) : (
+                      <div className="text-left sm:text-right min-w-[180px] max-w-[260px]">
+                        <div className="text-xs text-slate-300 truncate">
+                          <span className="text-slate-400">Almoço:</span>{" "}
+                          <strong className="text-white">{bk.lunchPreference || "A definir"}</strong>
+                        </div>
+                        <div className="text-xs text-slate-300 mt-0.5 truncate">
+                          <span className="text-slate-400">Contato:</span>{" "}
+                          <span className="text-emerald-300 font-medium">{bk.client.phone}</span>
+                        </div>
+                        <div className="text-[11px] text-slate-400 mt-0.5 truncate">
+                          {bk.includeSunset ? (
+                            <span className="text-amber-300 font-semibold">Inclui Pôr do Sol</span>
+                          ) : bk.clientNotes?.trim() ? (
+                            <span className="italic">&ldquo;{bk.clientNotes.trim()}&rdquo;</span>
+                          ) : bk.notes?.trim() ? (
+                            <span className="italic">&ldquo;{bk.notes.trim()}&rdquo;</span>
+                          ) : (
+                            <span>Sem observações extras</span>
+                          )}
+                        </div>
+                      </div>
+                    )}
 
                     {/* Bloco 3: Botões de Ação */}
                     <div className="flex items-center gap-2 w-full sm:w-auto">

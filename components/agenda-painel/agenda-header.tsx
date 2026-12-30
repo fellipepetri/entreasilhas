@@ -9,28 +9,30 @@ interface AgendaHeaderProps {
   onLogout: () => void;
   onOpenNewBookingModal: () => void;
   currentUserName: string;
+  showFinancials?: boolean;
 }
 
 export function AgendaHeader({
   onLogout,
   onOpenNewBookingModal,
-  currentUserName
+  currentUserName,
+  showFinancials = false
 }: AgendaHeaderProps) {
   return (
     <>
       <PwaTopBanner />
 
       <header className="sticky top-0 z-40 border-b border-white/10 bg-slate-950/90 backdrop-blur-xl transition-all">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3.5">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 sm:gap-4 px-3.5 py-3 sm:px-6 sm:py-3.5">
+          <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
             <Link
               href="/"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2.5 transition opacity-90 hover:opacity-100"
+              className="flex items-center gap-2.5 transition opacity-90 hover:opacity-100 shrink-0"
               title="Abrir o site público"
             >
-              <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 p-1.5 border border-white/20">
+              <div className="relative flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 p-1.5 border border-white/20">
                 <Image
                   src="/images/logoeai.png"
                   alt="Entre as Ilhas"
@@ -41,25 +43,28 @@ export function AgendaHeader({
               </div>
             </Link>
 
-            <div>
-              <h1 className="text-base sm:text-lg font-bold tracking-tight text-white">
-                Painel de Reservas & Agenda
+            <div className="min-w-0">
+              <h1 className="text-sm sm:text-lg font-bold tracking-tight text-white truncate">
+                <span className="sm:hidden">Reservas & Agenda</span>
+                <span className="hidden sm:inline">Painel de Reservas & Agenda</span>
               </h1>
               <p className="text-xs text-slate-400 hidden sm:block">
-                Entre as Ilhas — Gestão de Charters, Calendário e Financeiro
+                {showFinancials
+                  ? "Entre as Ilhas — Gestão de Charters, Calendário e Financeiro"
+                  : "Entre as Ilhas — Gestão de Charters, Calendário e Operação"}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <button
               type="button"
               onClick={onOpenNewBookingModal}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[linear-gradient(135deg,#16c2c0,#1498d5)] px-3.5 py-2 text-xs sm:text-sm font-bold text-white transition hover:brightness-105 cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[38px] rounded-xl bg-[linear-gradient(135deg,#16c2c0,#1498d5)] px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-bold text-white transition hover:brightness-105 cursor-pointer"
             >
               <PlusIcon className="w-4 h-4 shrink-0" />
               <span className="hidden sm:inline">Nova Reserva</span>
-              <span className="sm:hidden">Reserva</span>
+              <span className="sm:hidden">Nova</span>
             </button>
 
             <Link

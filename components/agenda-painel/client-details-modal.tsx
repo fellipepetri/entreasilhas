@@ -9,13 +9,15 @@ interface ClientDetailsModalProps {
   isOpen: boolean;
   onClose: () => void;
   onUpdateBooking: (id: string, partial: Partial<BookingItem>) => Promise<void>;
+  showFinancials?: boolean;
 }
 
 export function ClientDetailsModal({
   booking,
   isOpen,
   onClose,
-  onUpdateBooking
+  onUpdateBooking,
+  showFinancials = false
 }: ClientDetailsModalProps) {
   const [internalNotes, setInternalNotes] = useState("");
   const [isSavingNotes, setIsSavingNotes] = useState(false);
@@ -225,27 +227,35 @@ export function ClientDetailsModal({
 
         {/* Badges de Status */}
         <div className="mt-4 flex flex-wrap items-center gap-2.5">
-          <span className={["inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border", paymentBadge.bg].join(" ")}>
-            <span>{paymentBadge.label}</span>
-          </span>
+          {showFinancials && (
+            <span className={["inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border", paymentBadge.bg].join(" ")}>
+              <span>{paymentBadge.label}</span>
+            </span>
+          )}
 
           <span className={["inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border", statusBadge.bg].join(" ")}>
             <span>{statusBadge.label}</span>
           </span>
 
+          {!showFinancials && booking.includeSunset && (
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border bg-amber-500/20 text-amber-300 border-amber-400/40">
+              Com Pôr do Sol
+            </span>
+          )}
+
           <a
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white transition shadow-sm ml-auto cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 py-2 rounded-full text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white transition shadow-sm sm:ml-auto cursor-pointer"
           >
-            <WhatsAppIcon className="h-3.5 w-3.5" />
+            <WhatsAppIcon className="h-4 w-4 shrink-0" />
             <span>Conversar no WhatsApp</span>
           </a>
         </div>
 
         {/* Grid de Informações Detalhadas */}
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+        <div className="mt-5 sm:mt-6 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
           {/* Card: Dados do Cliente */}
           <div className="rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-5 space-y-3">
             <div className="flex items-center justify-between border-b border-white/10 pb-2">
@@ -254,22 +264,22 @@ export function ClientDetailsModal({
               </span>
             </div>
 
-            <div className="space-y-2 text-xs sm:text-sm">
-              <div className="flex justify-between">
-                <span className="text-slate-400">Nome:</span>
-                <span className="font-semibold text-white">{booking.client.name}</span>
+            <div className="space-y-2.5 text-xs sm:text-sm">
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-slate-400 shrink-0">Nome:</span>
+                <span className="font-semibold text-white text-right break-words">{booking.client.name}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">CPF:</span>
-                <span className="font-semibold text-white font-mono">{booking.client.cpf || "Não informado"}</span>
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-slate-400 shrink-0">CPF:</span>
+                <span className="font-semibold text-white font-mono text-right">{booking.client.cpf || "Não informado"}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">Telefone / WhatsApp:</span>
-                <span className="font-semibold text-emerald-400">{booking.client.phone}</span>
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-slate-400 shrink-0">WhatsApp:</span>
+                <span className="font-semibold text-emerald-400 text-right">{booking.client.phone}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">E-mail:</span>
-                <span className="font-semibold text-white">{booking.client.email}</span>
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-slate-400 shrink-0">E-mail:</span>
+                <span className="font-semibold text-white text-right break-all">{booking.client.email}</span>
               </div>
             </div>
           </div>
@@ -282,109 +292,145 @@ export function ClientDetailsModal({
               </span>
             </div>
 
-            <div className="space-y-2 text-xs sm:text-sm">
-              <div className="flex justify-between">
-                <span className="text-slate-400">Roteiro:</span>
-                <span className="font-bold text-brand-sand text-right">{booking.tourTitle}</span>
+            <div className="space-y-2.5 text-xs sm:text-sm">
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-slate-400 shrink-0">Roteiro:</span>
+                <span className="font-bold text-brand-sand text-right break-words">{booking.tourTitle}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">Data Agendada:</span>
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-slate-400 shrink-0">Data:</span>
                 <span className="font-semibold text-white text-right capitalize">
                   {formatDateDisplay(booking.date)}
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">Horário:</span>
-                <span className="font-semibold text-white">{booking.time}</span>
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-slate-400 shrink-0">Horário:</span>
+                <span className="font-semibold text-white text-right">{booking.time}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">Embarcação:</span>
-                <span className="font-semibold text-cyan-300">{booking.boatName}</span>
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-slate-400 shrink-0">Embarcação:</span>
+                <span className="font-semibold text-cyan-300 text-right break-words">{booking.boatName}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">Local de Embarque:</span>
-                <span className="font-semibold text-white text-right">{booking.boardingLocation}</span>
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-slate-400 shrink-0">Embarque:</span>
+                <span className="font-semibold text-white text-right break-words">{booking.boardingLocation}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">Passageiros:</span>
-                <span className="font-bold text-white">
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-slate-400 shrink-0">Passageiros:</span>
+                <span className="font-bold text-white text-right">
                   {booking.guests.adults} adulto(s) {booking.guests.children > 0 ? `+ ${booking.guests.children} criança(s)` : ""} (Total: {booking.guests.totalGuests})
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Card: Financeiro Detalhado */}
-          <div className="rounded-2xl border border-emerald-500/20 bg-emerald-950/20 p-4 sm:p-5 space-y-3 md:col-span-2">
-            <div className="flex items-center justify-between border-b border-white/10 pb-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-                Extrato Financeiro & Pagamento
-              </span>
-              <span className="text-xs text-slate-400">
-                Método: <strong className="text-white">{booking.financial.paymentMethod}</strong>
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-              <div className="rounded-xl bg-white/5 p-3 text-center border border-white/10">
-                <span className="text-[11px] text-slate-400 uppercase font-semibold">Valor Total</span>
-                <p className="text-xl sm:text-2xl font-extrabold text-white mt-0.5">
-                  {formatCurrency(booking.financial.totalAmount)}
-                </p>
-              </div>
-
-              <div className="rounded-xl bg-emerald-500/10 p-3 text-center border border-emerald-500/30">
-                <span className="text-[11px] text-emerald-300 uppercase font-semibold">Valor Pago</span>
-                <p className="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-0.5">
-                  {formatCurrency(booking.financial.paidAmount)}
-                </p>
-                {booking.financial.paidAt ? (
-                  <span className="text-[10px] text-emerald-300 block">
-                    Recebido em {new Date(booking.financial.paidAt).toLocaleDateString("pt-BR")}
-                  </span>
-                ) : null}
-              </div>
-
-              <div className="rounded-xl bg-rose-500/10 p-3 text-center border border-rose-500/30">
-                <span className="text-[11px] text-rose-300 uppercase font-semibold">Falta Pagar</span>
-                <p className="text-xl sm:text-2xl font-extrabold text-rose-400 mt-0.5">
-                  {formatCurrency(booking.financial.remainingAmount)}
-                </p>
-                <span className="text-[10px] text-slate-400 block">
-                  {booking.financial.remainingAmount === 0 ? "100% Quitado" : "Cobrar no embarque"}
+          {/* Card: Financeiro Detalhado (somente quando valores estão ativos) */}
+          {showFinancials ? (
+            <div className="rounded-2xl border border-emerald-500/20 bg-emerald-950/20 p-4 sm:p-5 space-y-3 md:col-span-2">
+              <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                  Extrato Financeiro & Pagamento
+                </span>
+                <span className="text-xs text-slate-400">
+                  Método: <strong className="text-white">{booking.financial.paymentMethod}</strong>
                 </span>
               </div>
-            </div>
 
-            {/* Ações Rápidas de Alteração de Pagamento */}
-            <div className="pt-2 flex flex-wrap items-center gap-2">
-              <span className="text-xs text-slate-300 font-semibold mr-1">Alterar Pagamento:</span>
-              <button
-                type="button"
-                onClick={() => handleSetPayment("pago_total")}
-                disabled={booking.financial.paymentStatus === "pago_total"}
-                className="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500 hover:text-white transition disabled:opacity-40 cursor-pointer"
-              >
-                Marcar 100% Pago
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSetPayment("pago_parcial")}
-                disabled={booking.financial.paymentStatus === "pago_parcial"}
-                className="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500 hover:text-white transition disabled:opacity-40 cursor-pointer"
-              >
-                Marcar 50% Pago (Sinal)
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSetPayment("pendente")}
-                disabled={booking.financial.paymentStatus === "pendente"}
-                className="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500 hover:text-white transition disabled:opacity-40 cursor-pointer"
-              >
-                Marcar como Pendente
-              </button>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                <div className="rounded-xl bg-white/5 p-3 text-center border border-white/10">
+                  <span className="text-[11px] text-slate-400 uppercase font-semibold">Valor Total</span>
+                  <p className="text-xl sm:text-2xl font-extrabold text-white mt-0.5">
+                    {formatCurrency(booking.financial.totalAmount)}
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-emerald-500/10 p-3 text-center border border-emerald-500/30">
+                  <span className="text-[11px] text-emerald-300 uppercase font-semibold">Valor Pago</span>
+                  <p className="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-0.5">
+                    {formatCurrency(booking.financial.paidAmount)}
+                  </p>
+                  {booking.financial.paidAt ? (
+                    <span className="text-[10px] text-emerald-300 block">
+                      Recebido em {new Date(booking.financial.paidAt).toLocaleDateString("pt-BR")}
+                    </span>
+                  ) : null}
+                </div>
+
+                <div className="rounded-xl bg-rose-500/10 p-3 text-center border border-rose-500/30">
+                  <span className="text-[11px] text-rose-300 uppercase font-semibold">Falta Pagar</span>
+                  <p className="text-xl sm:text-2xl font-extrabold text-rose-400 mt-0.5">
+                    {formatCurrency(booking.financial.remainingAmount)}
+                  </p>
+                  <span className="text-[10px] text-slate-400 block">
+                    {booking.financial.remainingAmount === 0 ? "100% Quitado" : "Cobrar no embarque"}
+                  </span>
+                </div>
+              </div>
+
+              {/* Ações Rápidas de Alteração de Pagamento */}
+              <div className="pt-2 flex flex-wrap items-center gap-2">
+                <span className="text-xs text-slate-300 font-semibold mr-1">Alterar Pagamento:</span>
+                <button
+                  type="button"
+                  onClick={() => handleSetPayment("pago_total")}
+                  disabled={booking.financial.paymentStatus === "pago_total"}
+                  className="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500 hover:text-white transition disabled:opacity-40 cursor-pointer"
+                >
+                  Marcar 100% Pago
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSetPayment("pago_parcial")}
+                  disabled={booking.financial.paymentStatus === "pago_parcial"}
+                  className="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500 hover:text-white transition disabled:opacity-40 cursor-pointer"
+                >
+                  Marcar 50% Pago (Sinal)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSetPayment("pendente")}
+                  disabled={booking.financial.paymentStatus === "pendente"}
+                  className="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500 hover:text-white transition disabled:opacity-40 cursor-pointer"
+                >
+                  Marcar como Pendente
+                </button>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="rounded-2xl border border-cyan-500/20 bg-cyan-950/20 p-4 sm:p-5 space-y-3 md:col-span-2">
+              <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-cyan-300">
+                  Resumo Operacional & Logística
+                </span>
+                <span className="text-xs text-slate-400">
+                  Código: <strong className="text-white font-mono">{booking.code}</strong>
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                <div className="rounded-xl bg-white/5 p-3 border border-white/10">
+                  <span className="text-[11px] text-slate-400 uppercase font-semibold block">Pôr do Sol</span>
+                  <p className="text-sm font-bold text-white mt-1">
+                    {booking.includeSunset ? "Incluído (até 17:30h)" : "Não incluído (padrão)"}
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-white/5 p-3 border border-white/10">
+                  <span className="text-[11px] text-slate-400 uppercase font-semibold block">Composição do Grupo</span>
+                  <p className="text-sm font-bold text-white mt-1">
+                    {booking.guests.adults} ad. • {booking.guests.children} cr. ({booking.guests.totalGuests} total)
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-white/5 p-3 border border-white/10">
+                  <span className="text-[11px] text-slate-400 uppercase font-semibold block">Atendimento</span>
+                  <p className="text-sm font-bold text-emerald-300 mt-1">
+                    Reserva via Equipe / WhatsApp
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Card: Preferência de Almoço e Observações do Cliente */}
           <div className="rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-5 space-y-2 md:col-span-2">
@@ -422,23 +468,23 @@ export function ClientDetailsModal({
               className="w-full resize-none rounded-xl border border-white/15 bg-slate-950/50 p-3 text-xs sm:text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
             />
 
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={handleSaveNotes}
                 disabled={isSavingNotes}
-                className="px-4 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-bold hover:bg-amber-500 hover:text-slate-950 transition disabled:opacity-50 cursor-pointer"
+                className="w-full sm:w-auto min-h-[40px] px-4 py-2 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-bold hover:bg-amber-500 hover:text-slate-950 transition disabled:opacity-50 cursor-pointer"
               >
                 {isSavingNotes ? "Salvando..." : "Salvar Anotações"}
               </button>
 
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-slate-400 font-semibold">Status do Passeio:</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs text-slate-400 font-semibold w-full sm:w-auto">Status do Passeio:</span>
                 <button
                   type="button"
                   onClick={() => handleSetBookingStatus("realizado")}
                   disabled={booking.bookingStatus === "realizado"}
-                  className="px-3 py-1 rounded-lg text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-500/40 hover:bg-blue-500 hover:text-white transition disabled:opacity-40 cursor-pointer"
+                  className="flex-1 sm:flex-none min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-500/40 hover:bg-blue-500 hover:text-white transition disabled:opacity-40 cursor-pointer"
                 >
                   Marcar Realizado
                 </button>
@@ -446,7 +492,7 @@ export function ClientDetailsModal({
                   type="button"
                   onClick={() => handleSetBookingStatus("cancelado")}
                   disabled={booking.bookingStatus === "cancelado"}
-                  className="px-3 py-1 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500 hover:text-white transition disabled:opacity-40 cursor-pointer"
+                  className="flex-1 sm:flex-none min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500 hover:text-white transition disabled:opacity-40 cursor-pointer"
                 >
                   Cancelar
                 </button>
