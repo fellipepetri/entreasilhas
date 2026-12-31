@@ -1,14 +1,30 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { BOOKING_ROUTES } from "@/data/booking";
 import type { BookingItem, PaymentStatus, BookingStatus } from "@/lib/booking-types";
-import { CloseIcon, WhatsAppIcon } from "@/components/ui/icons";
+import { CloseIcon, TrashIcon, WhatsAppIcon } from "@/components/ui/icons";
+
+function formatCpfInput(raw: string) {
+  const digits = raw.replace(/\D/g, "").slice(0, 11);
+  if (digits.length > 9) {
+    return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9)}`;
+  }
+  if (digits.length > 6) {
+    return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6)}`;
+  }
+  if (digits.length > 3) {
+    return `${digits.slice(0, 3)}.${digits.slice(3)}`;
+  }
+  return digits;
+}
 
 interface ClientDetailsModalProps {
   booking: BookingItem | null;
   isOpen: boolean;
   onClose: () => void;
   onUpdateBooking: (id: string, partial: Partial<BookingItem>) => Promise<void>;
+  onDeleteBooking?: (id: string) => Promise<void>;
   showFinancials?: boolean;
 }
 
@@ -17,17 +33,58 @@ export function ClientDetailsModal({
   isOpen,
   onClose,
   onUpdateBooking,
+  onDeleteBooking,
   showFinancials = false
 }: ClientDetailsModalProps) {
   const [internalNotes, setInternalNotes] = useState("");
   const [isSavingNotes, setIsSavingNotes] = useState(false);
   const [notesFeedback, setNotesFeedback] = useState("");
 
-  // Sincroniza anotações ao abrir
+  // Estado de edição e exclusão
+  const [isEditing, setIsEditing] = useState(false);
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [editError, setEditError] = useState("");
+
+  const [editName, setEditName] = useState("");
+  const [editPhone, setEditPhone] = useState("");
+  const [editEmail, setEditEmail] = useState("");
+  const [editCpf, setEditCpf] = useState("");
+  const [editTourSlug, setEditTourSlug] = useState(BOOKING_ROUTES[0].slug);
+  const [editDate, setEditDate] = useState("");
+  const [editTime, setEditTime] = useState("");
+  const [editBoatName, setEditBoatName] = useState("");
+  const [editBoardingLocation, setEditBoardingLocation] = useState("");
+  const [editAdults, setEditAdults] = useState(2);
+  const [editChildren, setEditChildren] = useState(0);
+  const [editLunchPreference, setEditLunchPreference] = useState("");
+  const [editNotes, setEditNotes] = useState("");
+  const [editTotalAmount, setEditTotalAmount] = useState(0);
+  const [editPaymentMethod, setEditPaymentMethod] = useState<BookingItem["financial"]["paymentMethod"]>("WhatsApp");
+
+  // Sincroniza anotações e campos de edição ao abrir/mudar reserva
   useEffect(() => {
     if (booking) {
       setInternalNotes(booking.notes || "");
       setNotesFeedback("");
+      setIsEditing(false);
+      setEditError("");
+
+      setEditName(booking.client.name || "");
+      setEditPhone(booking.client.phone || "");
+      setEditEmail(booking.client.email || "");
+      setEditCpf(booking.client.cpf || "");
+      setEditTourSlug(booking.tourSlug || BOOKING_ROUTES[0].slug);
+      setEditDate(booking.date || "");
+      setEditTime(booking.time || "09:00h às 16:00h");
+      setEditBoatName(booking.boatName || "");
+      setEditBoardingLocation(booking.boardingLocation || "");
+      setEditAdults(booking.guests.adults || 1);
+      setEditChildren(booking.guests.children || 0);
+      setEditLunchPreference(booking.lunchPreference || "A definir com o cliente");
+      setEditNotes(booking.notes || "");
+      setEditTotalAmount(booking.financial.totalAmount || 0);
+      setEditPaymentMethod(booking.financial.paymentMethod || "WhatsApp");
     }
   }, [booking]);
 
@@ -179,6 +236,92 @@ export function ClientDetailsModal({
     window.print();
   };
 
+  const handleDeleteClick = async () => {
+    if (!onDeleteBooking) return;
+    const confirmed = window.confirm(
+      `Tem certeza que deseja excluir o agendamento de "${booking.client.name}" (${booking.code})?\n\nEsta ação não pode ser desfeita.`
+    );
+    if (!confirmed) return;
+
+    setIsDeleting(true);
+    try {
+      await onDeleteBooking(booking.id);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setEditError("");
+
+    if (!editName.trim()) {
+      setEditError("Nome do cliente é obrigatório.");
+      return;
+    }
+    if (!editPhone.trim()) {
+      setEditError("Telefone / WhatsApp do cliente é obrigatório.");
+      return;
+    }
+    const cpfDigits = editCpf.replace(/\D/g, "");
+    if (cpfDigits.length !== 11) {
+      setEditError("CPF do cliente é obrigatório (informe os 11 dígitos).");
+      return;
+    }
+    if (!editDate) {
+      setEditError("Data do passeio é obrigatória.");
+      return;
+    }
+
+    setIsSavingEdit(true);
+    try {
+      const selectedTour = BOOKING_ROUTES.find((r) => r.slug === editTourSlug);
+      const nextTourTitle = selectedTour ? selectedTour.name : booking.tourTitle;
+      const nextTourSlug = selectedTour ? selectedTour.slug : booking.tourSlug;
+      const adultsNum = Math.max(1, Number(editAdults) || 1);
+      const childrenNum = Math.max(0, Number(editChildren) || 0);
+
+      const partial: Partial<BookingItem> = {
+        date: editDate,
+        time: editTime,
+        includeSunset: editTime.includes("Pôr do Sol"),
+        tourTitle: nextTourTitle,
+        tourSlug: nextTourSlug,
+        boatName: editBoatName.trim(),
+        boardingLocation: editBoardingLocation.trim(),
+        lunchPreference: editLunchPreference.trim(),
+        notes: editNotes.trim(),
+        client: {
+          name: editName.trim(),
+          phone: editPhone.trim(),
+          email: editEmail.trim(),
+          cpf: editCpf.trim()
+        },
+        guests: {
+          adults: adultsNum,
+          children: childrenNum,
+          totalGuests: adultsNum + childrenNum
+        }
+      };
+
+      if (showFinancials) {
+        partial.financial = {
+          ...booking.financial,
+          totalAmount: Math.max(0, Number(editTotalAmount) || 0),
+          paymentMethod: editPaymentMethod
+        };
+      }
+
+      await onUpdateBooking(booking.id, partial);
+      setInternalNotes(editNotes.trim());
+      setIsEditing(false);
+    } catch {
+      setEditError("Erro ao salvar as alterações do agendamento.");
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5"
@@ -225,8 +368,8 @@ export function ClientDetailsModal({
           </button>
         </div>
 
-        {/* Badges de Status */}
-        <div className="mt-4 flex flex-wrap items-center gap-2.5">
+        {/* Badges de Status e Ações Principais */}
+        <div className="mt-4 flex flex-wrap items-center gap-2">
           {showFinancials && (
             <span className={["inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border", paymentBadge.bg].join(" ")}>
               <span>{paymentBadge.label}</span>
@@ -243,17 +386,305 @@ export function ClientDetailsModal({
             </span>
           )}
 
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 py-2 rounded-full text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white transition shadow-sm sm:ml-auto cursor-pointer"
-          >
-            <WhatsAppIcon className="h-4 w-4 shrink-0" />
-            <span>Conversar no WhatsApp</span>
-          </a>
+          <div className="w-full sm:w-auto flex flex-wrap items-center gap-2 sm:ml-auto pt-1 sm:pt-0">
+            <button
+              type="button"
+              onClick={() => {
+                setEditError("");
+                setIsEditing((prev) => !prev);
+              }}
+              className={[
+                "flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer",
+                isEditing
+                  ? "bg-white/15 text-white border-white/30 hover:bg-white/25"
+                  : "bg-cyan-500/20 text-cyan-200 border-cyan-400/40 hover:bg-cyan-500 hover:text-slate-950"
+              ].join(" ")}
+            >
+              <span>{isEditing ? "Cancelar Edição" : "Editar"}</span>
+            </button>
+
+            {onDeleteBooking && (
+              <button
+                type="button"
+                onClick={handleDeleteClick}
+                disabled={isDeleting}
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/40 hover:bg-rose-500 hover:text-white transition disabled:opacity-50 cursor-pointer"
+              >
+                <TrashIcon className="h-3.5 w-3.5 shrink-0" />
+                <span>{isDeleting ? "Excluindo..." : "Excluir"}</span>
+              </button>
+            )}
+
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white transition shadow-sm cursor-pointer"
+            >
+              <WhatsAppIcon className="h-4 w-4 shrink-0" />
+              <span>WhatsApp</span>
+            </a>
+          </div>
         </div>
 
+        {/* MODO EDIÇÃO OU VISUALIZAÇÃO */}
+        {isEditing ? (
+          <form onSubmit={handleSaveEdit} className="mt-5 sm:mt-6 space-y-4">
+            {editError && (
+              <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-300">
+                {editError}
+              </div>
+            )}
+
+            {/* Dados do Cliente */}
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 space-y-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-cyan-400 block">
+                1. Dados do Cliente
+              </span>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+                    Nome Completo *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                    className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-3 py-2 text-xs sm:text-sm text-white focus:border-cyan-400 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+                    Telefone / WhatsApp *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editPhone}
+                    onChange={(e) => setEditPhone(e.target.value)}
+                    className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-3 py-2 text-xs sm:text-sm text-white focus:border-cyan-400 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+                    CPF *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    inputMode="numeric"
+                    value={editCpf}
+                    onChange={(e) => setEditCpf(formatCpfInput(e.target.value))}
+                    placeholder="000.000.000-00"
+                    className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-3 py-2 text-xs sm:text-sm text-white font-mono focus:border-cyan-400 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+                    E-mail (Opcional)
+                  </label>
+                  <input
+                    type="email"
+                    value={editEmail}
+                    onChange={(e) => setEditEmail(e.target.value)}
+                    placeholder="cliente@email.com"
+                    className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-3 py-2 text-xs sm:text-sm text-white focus:border-cyan-400 focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Detalhes do Passeio */}
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 space-y-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-cyan-400 block">
+                2. Detalhes do Passeio
+              </span>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+                    Roteiro *
+                  </label>
+                  <select
+                    value={editTourSlug}
+                    onChange={(e) => setEditTourSlug(e.target.value)}
+                    className="w-full rounded-xl border border-white/15 bg-slate-950 px-3 py-2 text-xs sm:text-sm text-white focus:border-cyan-400 focus:outline-none"
+                  >
+                    {BOOKING_ROUTES.map((r) => (
+                      <option key={r.slug} value={r.slug}>
+                        {r.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+                    Data do Passeio *
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={editDate}
+                    onChange={(e) => setEditDate(e.target.value)}
+                    className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-3 py-2 text-xs sm:text-sm text-white focus:border-cyan-400 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+                    Horário
+                  </label>
+                  <select
+                    value={editTime}
+                    onChange={(e) => setEditTime(e.target.value)}
+                    className="w-full rounded-xl border border-white/15 bg-slate-950 px-3 py-2 text-xs sm:text-sm text-white focus:border-cyan-400 focus:outline-none"
+                  >
+                    <option value="09:00h às 16:00h">09:00h às 16:00h (Padrão 7h)</option>
+                    <option value="09:00h às 17:30h (Com Pôr do Sol)">09:00h às 17:30h (Com Pôr do Sol)</option>
+                    <option value="10:00h às 17:00h">10:00h às 17:00h</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+                    Embarcação
+                  </label>
+                  <input
+                    type="text"
+                    value={editBoatName}
+                    onChange={(e) => setEditBoatName(e.target.value)}
+                    className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-3 py-2 text-xs sm:text-sm text-white focus:border-cyan-400 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+                    Passageiros (Adultos / Crianças)
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="number"
+                      min={1}
+                      max={20}
+                      value={editAdults}
+                      onChange={(e) => setEditAdults(Number(e.target.value))}
+                      className="w-1/2 rounded-xl border border-white/15 bg-slate-950/60 px-3 py-2 text-xs sm:text-sm text-white text-center focus:border-cyan-400 focus:outline-none"
+                      title="Adultos"
+                    />
+                    <input
+                      type="number"
+                      min={0}
+                      max={10}
+                      value={editChildren}
+                      onChange={(e) => setEditChildren(Number(e.target.value))}
+                      className="w-1/2 rounded-xl border border-white/15 bg-slate-950/60 px-3 py-2 text-xs sm:text-sm text-white text-center focus:border-cyan-400 focus:outline-none"
+                      title="Crianças"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+                    Local de Embarque
+                  </label>
+                  <input
+                    type="text"
+                    value={editBoardingLocation}
+                    onChange={(e) => setEditBoardingLocation(e.target.value)}
+                    className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-3 py-2 text-xs sm:text-sm text-white focus:border-cyan-400 focus:outline-none"
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+                    Preferência de Almoço
+                  </label>
+                  <input
+                    type="text"
+                    value={editLunchPreference}
+                    onChange={(e) => setEditLunchPreference(e.target.value)}
+                    className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-3 py-2 text-xs sm:text-sm text-white focus:border-cyan-400 focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {showFinancials && (
+              <div className="rounded-2xl border border-emerald-500/20 bg-emerald-950/20 p-4 space-y-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-emerald-400 block">
+                  3. Financeiro
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+                      Valor Total (R$)
+                    </label>
+                    <input
+                      type="number"
+                      step={50}
+                      min={0}
+                      value={editTotalAmount}
+                      onChange={(e) => setEditTotalAmount(Number(e.target.value))}
+                      className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-3 py-2 text-xs sm:text-sm text-white font-bold focus:border-cyan-400 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+                      Forma de Pagamento
+                    </label>
+                    <select
+                      value={editPaymentMethod}
+                      onChange={(e) => setEditPaymentMethod(e.target.value as BookingItem["financial"]["paymentMethod"])}
+                      className="w-full rounded-xl border border-white/15 bg-slate-950 px-3 py-2 text-xs sm:text-sm text-white focus:border-cyan-400 focus:outline-none"
+                    >
+                      <option value="PIX">PIX</option>
+                      <option value="Cartão de Crédito">Cartão de Crédito</option>
+                      <option value="Dinheiro">Dinheiro</option>
+                      <option value="Transferência">Transferência</option>
+                      <option value="WhatsApp">WhatsApp</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 space-y-2">
+              <label className="text-xs font-bold uppercase tracking-wider text-amber-400 block">
+                Anotações Internas
+              </label>
+              <textarea
+                rows={3}
+                value={editNotes}
+                onChange={(e) => setEditNotes(e.target.value)}
+                className="w-full resize-none rounded-xl border border-white/15 bg-slate-950/60 p-3 text-xs sm:text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
+              />
+            </div>
+
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setIsEditing(false)}
+                className="min-h-[42px] rounded-full border border-white/20 bg-white/5 hover:bg-white/15 px-6 py-2 text-sm font-bold text-slate-200 transition cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={isSavingEdit}
+                className="min-h-[42px] rounded-full bg-[linear-gradient(135deg,#16c2c0,#1498d5)] hover:brightness-105 px-6 py-2 text-sm font-bold text-white shadow-lg transition disabled:opacity-50 cursor-pointer"
+              >
+                {isSavingEdit ? "Salvando..." : "Salvar Alterações"}
+              </button>
+            </div>
+          </form>
+        ) : (
+        <>
         {/* Grid de Informações Detalhadas */}
         <div className="mt-5 sm:mt-6 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
           {/* Card: Dados do Cliente */}
@@ -279,7 +710,7 @@ export function ClientDetailsModal({
               </div>
               <div className="flex items-start justify-between gap-3">
                 <span className="text-slate-400 shrink-0">E-mail:</span>
-                <span className="font-semibold text-white text-right break-all">{booking.client.email}</span>
+                <span className="font-semibold text-white text-right break-all">{booking.client.email || "Não informado"}</span>
               </div>
             </div>
           </div>
@@ -519,6 +950,8 @@ export function ClientDetailsModal({
             Fechar
           </button>
         </div>
+        </>
+        )}
       </div>
     </div>
   );

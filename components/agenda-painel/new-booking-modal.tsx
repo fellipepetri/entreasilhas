@@ -1,9 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BOOKING_ROUTES } from "@/data/booking";
 import type { BookingItem } from "@/lib/booking-types";
 import { CloseIcon, PlusIcon } from "@/components/ui/icons";
+
+function formatCpfInput(raw: string) {
+  const digits = raw.replace(/\D/g, "").slice(0, 11);
+  if (digits.length > 9) {
+    return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9)}`;
+  }
+  if (digits.length > 6) {
+    return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6)}`;
+  }
+  if (digits.length > 3) {
+    return `${digits.slice(0, 3)}.${digits.slice(3)}`;
+  }
+  return digits;
+}
 
 interface NewBookingModalProps {
   isOpen: boolean;
@@ -53,6 +67,14 @@ export function NewBookingModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const nextDate = initialDate || defaultDateStr;
+    setDate(nextDate);
+    setBlockDate(nextDate);
+    setErrorMsg("");
+  }, [isOpen, initialDate, defaultDateStr]);
+
   if (!isOpen) return null;
 
   const handleSubmitBooking = async (e: React.FormEvent) => {
@@ -65,6 +87,11 @@ export function NewBookingModal({
     }
     if (!telefone.trim()) {
       setErrorMsg("Telefone do cliente é obrigatório.");
+      return;
+    }
+    const cpfDigits = cpf.replace(/\D/g, "");
+    if (cpfDigits.length !== 11) {
+      setErrorMsg("CPF do cliente é obrigatório (informe os 11 dígitos).");
       return;
     }
 
@@ -100,9 +127,9 @@ export function NewBookingModal({
         boardingLocation,
         client: {
           name: nome.trim(),
-          email: email.trim() || `${nome.toLowerCase().replace(/\s+/g, "")}@cliente.com`,
+          email: email.trim(),
           phone: telefone.trim(),
-          cpf: cpf.trim() || "000.000.000-00"
+          cpf: cpf.trim()
         },
         guests: {
           adults: Number(adults),
@@ -260,7 +287,7 @@ export function NewBookingModal({
 
                 <div>
                   <label className="text-[11px] font-semibold text-slate-300 block mb-1">
-                    E-mail
+                    E-mail (Opcional)
                   </label>
                   <input
                     type="email"
@@ -273,14 +300,16 @@ export function NewBookingModal({
 
                 <div>
                   <label className="text-[11px] font-semibold text-slate-300 block mb-1">
-                    CPF (Opcional)
+                    CPF *
                   </label>
                   <input
                     type="text"
+                    required
+                    inputMode="numeric"
                     value={cpf}
-                    onChange={(e) => setCpf(e.target.value)}
+                    onChange={(e) => setCpf(formatCpfInput(e.target.value))}
                     placeholder="000.000.000-00"
-                    className="w-full rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
+                    className="w-full rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none font-mono"
                   />
                 </div>
               </div>

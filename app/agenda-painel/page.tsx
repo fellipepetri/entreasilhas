@@ -138,6 +138,27 @@ export default function AgendaPainelPage() {
     }
   };
 
+  // Excluir Reserva
+  const handleDeleteBooking = async (id: string) => {
+    try {
+      const res = await fetch(`/api/admin/bookings?id=${encodeURIComponent(id)}`, {
+        method: "DELETE"
+      });
+      const json = await res.json();
+      if (res.ok && json.success) {
+        setStoreData(json.data);
+        if (selectedBookingForModal && selectedBookingForModal.id === id) {
+          setSelectedBookingForModal(null);
+        }
+        showToast("Reserva excluída com sucesso!");
+      } else {
+        showToast(json.error || "Erro ao excluir reserva.");
+      }
+    } catch {
+      showToast("Erro ao excluir reserva.");
+    }
+  };
+
   // Alternar Bloqueio de Data
   const handleToggleBlockDate = async (dateStr: string, reason?: string) => {
     try {
@@ -350,6 +371,7 @@ export default function AgendaPainelPage() {
         showFinancials={showFinancials}
         onClose={() => setSelectedBookingForModal(null)}
         onUpdateBooking={handleUpdateBooking}
+        onDeleteBooking={handleDeleteBooking}
       />
 
       {/* Modal de Nova Reserva ou Bloqueio de Data */}
